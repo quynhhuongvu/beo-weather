@@ -58,7 +58,7 @@ Béo is the main weather cat, but everyone can pick their own with `/cat`, and a
 
 The table is in the same order as the picture.
 
-Her status under her name follows the weather in your home city (`HOME_CITY`), like `☔ hiding from the rain · 7°C`. The city itself isn't shown.
+Her status under her name follows the weather in your home city (`HOME_CITY`), like `hiding from the rain ヽ｀(=ㅇ﹏ㅇ=) · 7°C`. The city itself isn't shown.
 Every server can pick its own home city, so friends anywhere in the world can invite her.
 
 ### Make the bot in Discord
@@ -120,7 +120,7 @@ A GitHub Actions workflow (`.github/workflows/daily-cat.yml`) posts Béo every d
 
 Béo has a special look for every month of the year and for holidays like Tết and Christmas. What she wears is a surprise, so wait and see!
 
-Every message also ends with a cute tip that fits the weather, like "Don't forget your umbrella today ☔".
+Every message also ends with a cute tip that fits the weather, like "Don't forget your umbrella today ヽ｀(=･ω･=)".
 
 ## Roadmap
 

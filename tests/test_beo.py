@@ -26,7 +26,7 @@ def make_weather(group="cloudy", temp=12, rain_chance=10):
                     "snow": "snow", "storm": "thunderstorm"}
     return {"city": "Oslo", "country": "Norway", "temp": temp, "high": temp + 3,
             "low": temp - 3, "rain_chance": rain_chance, "group": group,
-            "description": descriptions[group], "emoji": "☁️"}
+            "description": descriptions[group], "emoji": "(=･ω･=)"}
 
 
 # ---------- outfits ----------
@@ -98,7 +98,7 @@ def test_christmas_greeting():
 
 def test_christmas_countdown():
     _, greeting = special.special_day(datetime.date(2027, 12, 20))
-    assert greeting == "🎄 5 days until Christmas!"
+    assert greeting == "(=^･ω･^=) 5 days until Christmas!"
 
 
 def test_easter_dates():
@@ -148,7 +148,7 @@ def test_discord_message():
     kwargs = fake_post.call_args.kwargs
     payload = json.loads(kwargs["data"]["payload_json"])
     assert payload["username"] == "Béo"
-    assert payload["content"] == "☁️ 7°C in Oslo · rain"  # what the phone notification shows
+    assert payload["content"] == "(=･ω･=) 7°C in Oslo · rain"  # what the phone notification shows
     assert "Take an umbrella!" in payload["embeds"][0]["description"]
     assert kwargs["files"]["files[0]"][0] == "cat.gif"
 
@@ -202,7 +202,7 @@ def test_sethome_is_remembered(tmp_path, monkeypatch):
 
 
 def test_status():
-    assert bot.status_text(make_weather("rain", temp=7)) == "☔ hiding from the rain · 7°C"
+    assert bot.status_text(make_weather("rain", temp=7)) == "hiding from the rain ヽ｀(=ㅇ﹏ㅇ=) · 7°C"
 
 
 # ---------- pick your own cat ----------

@@ -38,7 +38,8 @@ GITHUB = "https://github.com/quynhhuongvu/beo-weather"
 
 CAT_CHOICES = [app_commands.Choice(name=("Béo (calico)" if c == "calico" else c.capitalize()), value=c) for c in COATS]
 
-NAPPING = "😴 Béo is napping and can't check the weather right now. Try again in a few minutes!"
+NAPPING = "(=˘ω˘=)ᶻᶻ Béo is napping and can't check the weather right now. Try again in a few minutes!"
+NOT_FOUND = "(=ᵕ ‸ ᵕ=) Béo couldn't find a city called **{city}**."
 
 intents = discord.Intents.default()
 client = discord.Client(intents=intents)
@@ -67,7 +68,7 @@ def forecast_message(city, cat=None):
         lines.append(f"{d['emoji']} **{name}**: {d['low']}° to {d['high']}°, "
                      f"{d['description']} · {d['rain_chance']}% rain")
     embed = discord.Embed(
-        title=f"Béo's forecast for {days[0]['city']}",
+        title=f"Béo's forecast for {days[0]['city']} ฅ^•ﻌ•^ฅ",
         description="\n".join(lines),
         color=COLORS.get(days[0]["group"], 0x96A5E1),
     )
@@ -83,7 +84,7 @@ async def weather_command(interaction: discord.Interaction, city: str):
     try:
         _, content, embed, gif = await asyncio.to_thread(weather_message, city, my_cat(interaction.user.id))
     except CityNotFound:
-        await interaction.followup.send(f"😿 Béo couldn't find a city called **{city}**.")
+        await interaction.followup.send(NOT_FOUND.format(city=city))
         return
     except Exception as e:  # weather service down, no internet...
         print(f"/{interaction.command.name} {city!r} failed: {e}")
@@ -99,7 +100,7 @@ async def forecast_command(interaction: discord.Interaction, city: str):
     try:
         embed, gif = await asyncio.to_thread(forecast_message, city, my_cat(interaction.user.id))
     except CityNotFound:
-        await interaction.followup.send(f"😿 Béo couldn't find a city called **{city}**.")
+        await interaction.followup.send(NOT_FOUND.format(city=city))
         return
     except Exception as e:  # weather service down, no internet...
         print(f"/{interaction.command.name} {city!r} failed: {e}")
@@ -167,15 +168,15 @@ def stop_morning(guild_id):
 async def morning_command(interaction: discord.Interaction, city: str, cat: str = "calico"):
     if city.strip().lower() in ("off", "stop"):
         if stop_morning(interaction.guild_id):
-            await interaction.response.send_message("😿 Okay, no more morning posts here. Use /morning <city> to bring Béo back!")
+            await interaction.response.send_message("(｡•́︿•̀｡) Okay, no more morning posts here. Use /morning <city> to bring Béo back!")
         else:
-            await interaction.response.send_message("Béo wasn't posting here in the morning anyway 🐾")
+            await interaction.response.send_message("Béo wasn't posting here in the morning anyway (=^･ω･^=)")
         return
     await interaction.response.defer(thinking=True)
     try:
         w, _, embed, gif = await asyncio.to_thread(weather_message, city, {"coat": cat})
     except CityNotFound:
-        await interaction.followup.send(f"😿 Béo couldn't find a city called **{city}**.")
+        await interaction.followup.send(NOT_FOUND.format(city=city))
         return
     except Exception as e:  # weather service down, no internet...
         print(f"/{interaction.command.name} {city!r} failed: {e}")
@@ -190,7 +191,7 @@ async def morning_command(interaction: discord.Interaction, city: str, cat: str 
     }
     save_servers(servers)
     await interaction.followup.send(
-        f"🏡 Home is now **{w['city']}**! Béo will post here every morning at {MORNING_HOUR}:00. This is today:",
+        f"(ﾉ◕ヮ◕)ﾉ Home is now **{w['city']}**! Béo will post here every morning at {MORNING_HOUR}:00. This is today:",
         embed=embed, file=discord.File(io.BytesIO(gif), "cat.gif"))
 
 
@@ -222,7 +223,7 @@ async def cat_command(interaction: discord.Interaction, cat: str):
     gif = await asyncio.to_thread(draw_cat_gif, "sun", [], cat)
     name = "Béo" if cat == "calico" else f"your {cat} cat"
     await interaction.response.send_message(
-        f"😻 Meet {name}! From now on, /weather and /forecast show this cat for you.",
+        f"ฅ^•ﻌ•^ฅ Meet {name}! From now on, /weather and /forecast show this cat for you.",
         file=discord.File(io.BytesIO(gif), "cat.gif"), ephemeral=True)
 
 
@@ -232,10 +233,10 @@ beo_group = app_commands.Group(name="beo", description="About Béo")
 
 def info_embed(server, cat):
     embed = discord.Embed(
-        title="🐱 Béo, the weather cat",
+        title="Béo, the weather cat ₍^. .^₎⟆",
         description=("Béo is a little pixel calico cat who dresses up for "
                      "the weather: a nón lá in the sun, an umbrella in the rain, a scarf and beanie when it's cold. "
-                     "She also has some surprises 🎁"),
+                     "She also has some surprises (=^･ω･^=)"),
         color=0xFF9EC4,
     )
     embed.add_field(name="Commands", inline=False, value=(
@@ -272,17 +273,17 @@ tree.add_command(beo_group)
 # ---------- live status ----------
 
 STATUS = {
-    "sun": "☀️ sunbathing",
-    "cloudy": "☁️ watching the clouds",
-    "rain": "☔ hiding from the rain",
-    "snow": "❄️ catching snowflakes",
-    "storm": "⛈️ hiding under the bed",
+    "sun": "sunbathing ☼(=^‿^=)",
+    "cloudy": "watching the clouds (=･ω･=)",
+    "rain": "hiding from the rain ヽ｀(=ㅇ﹏ㅇ=)",
+    "snow": "catching snowflakes ❅(=^ω^=)",
+    "storm": "hiding under the bed ϟ(=ᵒ﹏ᵒ=)",
 }
 
 
 def status_text(w):
-    """The little line under Béo's name, like "☔ hiding from the rain · 7°C". No city, so it stays private."""
-    return STATUS.get(w["group"], "🐾 looking outside") + f" · {w['temp']}°C"
+    """The little line under Béo's name, like "hiding from the rain ヽ｀(=ㅇ﹏ㅇ=) · 7°C". No city, so it stays private."""
+    return STATUS.get(w["group"], "looking outside (=･ω･=)") + f" · {w['temp']}°C"
 
 
 @tasks.loop(minutes=30)

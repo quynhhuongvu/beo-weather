@@ -42,21 +42,21 @@ def special_day(today):
     # holidays that move every year
     tet = TET.get(today.year)
     if tet and -1 <= (today - tet).days <= 3:  # Tet eve + the first 3 days
-        return ["tet"], "🧧 Chúc mừng năm mới! Happy Tết from Béo 🌸"
+        return ["tet"], "(ﾉ◕ヮ◕)ﾉ･ﾟ✧ Chúc mừng năm mới! Happy Tết from Béo ✿"
     moon = TRUNG_THU.get(today.year)
     if moon and -6 <= (today - moon).days <= 0:  # the week before the full moon
-        return ["starlantern", "mooncake"], "🏮 Happy Tết Trung Thu!" if today == moon else None
+        return ["starlantern", "mooncake"], "(=^･ω･^=) Happy Tết Trung Thu! ☾" if today == moon else None
     sunday = easter(today.year)
     if -3 <= (today - sunday).days <= 1:
-        return ["bunny", "eggs"], "🐣 Happy Easter!" if today == sunday else None
+        return ["bunny", "eggs"], "(=^‿^=) Happy Easter!" if today == sunday else None
 
     if month == 1:
         if day <= 3:
-            return ["fireworks"], "🎆 Happy New Year from Béo!"
+            return ["fireworks"], "(ﾉ◕ヮ◕)ﾉ･ﾟ✧ Happy New Year from Béo!"
         return ["cocoa"], None
     if month == 2:
         if 7 <= day <= 14:
-            return ["hearts"], "💌 Happy Valentine's Day!" if day == 14 else None
+            return ["hearts"], "(=^･ω･^=)♡ Happy Valentine's Day!" if day == 14 else None
         return [], None
     if month == 3:  # more flowers every week, butterflies from halfway
         return [f"spring{min(5, 1 + day // 6)}"] + (["butterfly"] if day >= 15 else []), None
@@ -74,7 +74,7 @@ def special_day(today):
         return ["apples"], None
     if month == 10:  # more pumpkins every week, witch hat in the last week
         extras = [f"pumpkins{min(5, 1 + day // 7)}"] + (["witch"] if day >= 25 else [])
-        return extras, "🎃 Happy Halloween!" if day == 31 else None
+        return extras, "(=ↀωↀ=) Happy Halloween!" if day == 31 else None
     if month == 11:
         return ["leaves"], None
     if month == 12 and day <= 26:
@@ -85,41 +85,41 @@ def special_day(today):
             hat = "santa"
         left = 25 - day
         if left > 1:
-            greeting = f"🎄 {left} days until Christmas!"
+            greeting = f"(=^･ω･^=) {left} days until Christmas!"
         elif left == 1:
-            greeting = "🎄 Christmas Eve! Tomorrow is Christmas!"
+            greeting = "(ﾉ◕ヮ◕)ﾉ Christmas Eve! Tomorrow is Christmas!"
         elif left == 0:
-            greeting = "🎅 Merry Christmas from Béo! 🎁"
+            greeting = "(ﾉ◕ヮ◕)ﾉ･ﾟ✧ Merry Christmas from Béo!"
         else:
-            greeting = "🎁 Happy second Christmas day!"
+            greeting = "(=^‿^=) Happy second Christmas day!"
         return [hat, f"gifts{gifts}"], greeting
     return [], None
 
 
 TIPS = {
     "umbrella": [
-        "Don't forget your umbrella today ☔",
-        "Béo says: umbrella time! ☂️",
-        "Rainy day, take your umbrella and cozy socks 🧦",
+        "Don't forget your umbrella today ヽ｀(=･ω･=)",
+        "Béo says: umbrella time! (=^ω^=)",
+        "Rainy day, take your umbrella and cozy socks (=˘ω˘=)",
     ],
     "cold": [
-        "Brrr, wear your warmest scarf today 🧣",
-        "Bundle up, it's chilly out there! 🧤",
-        "Perfect day for a hot chocolate ☕",
+        "Brrr, wear your warmest scarf today (=ᵒωᵒ=)",
+        "Bundle up, it's chilly out there! (=ㅇωㅇ=)",
+        "Perfect day for a hot chocolate (=˘ω˘=)",
     ],
     "freezing": [
-        "It's freezing! Hat, scarf, gloves, everything 🥶",
-        "Careful, it might be slippery outside ❄️",
+        "It's freezing! Hat, scarf, gloves, everything (=ᵒ﹏ᵒ=)",
+        "Careful, it might be slippery outside ❅(=･ω･=)",
     ],
     "sunny": [
-        "Sunny day! Go get some sunshine ☀️",
-        "Don't forget your sunscreen 🧴",
-        "Nice weather for a little walk 🌿",
+        "Sunny day! Go get some sunshine ☼(=^‿^=)",
+        "Don't forget your sunscreen (=^ω^=)",
+        "Nice weather for a little walk (=^･ω･^=)",
     ],
     "cloudy": [
-        "A calm grey day, you've got this 💗",
-        "Cloudy, but Béo still believes in you ☁️",
-        "Have a cozy day 🍵",
+        "A calm grey day, you've got this (=^･ω･^=)♡",
+        "Cloudy, but Béo still believes in you (=･ω･=)",
+        "Have a cozy day (=˘ω˘=)",
     ],
 }
 

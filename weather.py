@@ -14,37 +14,37 @@ from cat_art import draw_cat_gif
 GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 
-# WMO weather codes -> (sky group, description, emoji)
+# WMO weather codes -> (sky group, description, kaomoji)
 # https://open-meteo.com/en/docs (section "WMO Weather interpretation codes")
 WEATHER_CODES = {
-    0: ("sun", "clear sky", "☀️"),
-    1: ("sun", "mostly clear", "🌤️"),
-    2: ("cloudy", "partly cloudy", "⛅"),
-    3: ("cloudy", "overcast", "☁️"),
-    45: ("cloudy", "fog", "🌫️"),
-    48: ("cloudy", "freezing fog", "🌫️"),
-    51: ("rain", "light drizzle", "🌦️"),
-    53: ("rain", "drizzle", "🌦️"),
-    55: ("rain", "heavy drizzle", "🌧️"),
-    56: ("rain", "freezing drizzle", "🌧️"),
-    57: ("rain", "freezing drizzle", "🌧️"),
-    61: ("rain", "light rain", "🌦️"),
-    63: ("rain", "rain", "🌧️"),
-    65: ("rain", "heavy rain", "🌧️"),
-    66: ("rain", "freezing rain", "🌧️"),
-    67: ("rain", "freezing rain", "🌧️"),
-    71: ("snow", "light snow", "🌨️"),
-    73: ("snow", "snow", "🌨️"),
-    75: ("snow", "heavy snow", "❄️"),
-    77: ("snow", "snow grains", "🌨️"),
-    80: ("rain", "rain showers", "🌦️"),
-    81: ("rain", "rain showers", "🌧️"),
-    82: ("rain", "heavy showers", "🌧️"),
-    85: ("snow", "snow showers", "🌨️"),
-    86: ("snow", "heavy snow showers", "❄️"),
-    95: ("storm", "thunderstorm", "⛈️"),
-    96: ("storm", "thunderstorm with hail", "⛈️"),
-    99: ("storm", "thunderstorm with hail", "⛈️"),
+    0: ("sun", "clear sky", "☼(=^‿^=)"),
+    1: ("sun", "mostly clear", "☼(=^ω^=)"),
+    2: ("cloudy", "partly cloudy", "≈(=･ω･=)"),
+    3: ("cloudy", "overcast", "≋(=･ω･=)"),
+    45: ("cloudy", "fog", "≋(=-ω-=)≋"),
+    48: ("cloudy", "freezing fog", "≋(=-ω-=)≋"),
+    51: ("rain", "light drizzle", "ヽ(=･ω･=)"),
+    53: ("rain", "drizzle", "ヽ｀(=･ω･=)"),
+    55: ("rain", "heavy drizzle", "ヽ｀、(=ㅇωㅇ=)"),
+    56: ("rain", "freezing drizzle", "ヽ｀、(=ㅇ﹏ㅇ=)"),
+    57: ("rain", "freezing drizzle", "ヽ｀、(=ㅇ﹏ㅇ=)"),
+    61: ("rain", "light rain", "ヽ｀(=ㅇ﹏ㅇ=)"),
+    63: ("rain", "rain", "ヽ｀、ヽ(=ㅇ﹏ㅇ=)"),
+    65: ("rain", "heavy rain", "ヽ｀、ヽ｀、(=ᵒ﹏ᵒ=)"),
+    66: ("rain", "freezing rain", "ヽ｀、ヽ(=ᵒ﹏ᵒ=)"),
+    67: ("rain", "freezing rain", "ヽ｀、ヽ(=ᵒ﹏ᵒ=)"),
+    71: ("snow", "light snow", "❅(=^ω^=)"),
+    73: ("snow", "snow", "❅(=^ω^=)❅"),
+    75: ("snow", "heavy snow", "❅❆(=ᵒωᵒ=)❆❅"),
+    77: ("snow", "snow grains", "❅(=･ω･=)"),
+    80: ("rain", "rain showers", "ヽ｀、ヽ(=ㅇ﹏ㅇ=)"),
+    81: ("rain", "rain showers", "ヽ｀、ヽ(=ㅇ﹏ㅇ=)"),
+    82: ("rain", "heavy showers", "ヽ｀、ヽ｀、(=ᵒ﹏ᵒ=)"),
+    85: ("snow", "snow showers", "❅(=^ω^=)❅"),
+    86: ("snow", "heavy snow showers", "❅❆(=ᵒωᵒ=)❆❅"),
+    95: ("storm", "thunderstorm", "ϟ(=ᵒ﹏ᵒ=)ϟ"),
+    96: ("storm", "thunderstorm with hail", "ϟ(=ᵒ﹏ᵒ=)ϟ"),
+    99: ("storm", "thunderstorm with hail", "ϟ(=ᵒ﹏ᵒ=)ϟ"),
 }
 
 
@@ -77,7 +77,7 @@ def get_weather(city):
     r.raise_for_status()
     data = r.json()
     current, daily = data["current"], data["daily"]
-    group, description, emoji = WEATHER_CODES.get(current["weather_code"], ("cloudy", "unknown", "🌡️"))
+    group, description, emoji = WEATHER_CODES.get(current["weather_code"], ("cloudy", "unknown", "(=･ω･=)"))
     return {
         "city": name,
         "country": country,
@@ -106,7 +106,7 @@ def get_forecast(city, days=3):
     daily = r.json()["daily"]
     forecast = []
     for i, day in enumerate(daily["time"]):
-        group, description, emoji = WEATHER_CODES.get(daily["weather_code"][i], ("cloudy", "unknown", "🌡️"))
+        group, description, emoji = WEATHER_CODES.get(daily["weather_code"][i], ("cloudy", "unknown", "(=･ω･=)"))
         high, low = round(daily["temperature_2m_max"][i]), round(daily["temperature_2m_min"][i])
         forecast.append({
             "date": day,  # "2026-12-09"
