@@ -125,6 +125,15 @@ TABBY_MARKS = marks(
     "....................",
     "...qq........q......",
 )
+# like TABBY_MARKS, plus a white muzzle and chin
+GREY_TABBY_MARKS = TABBY_MARKS[:8] + [
+    "...q..ssssss..q.....",
+    "....q..ssss..q......",
+] + TABBY_MARKS[10:]
+
+SHORT_TAIL = {"grey tabby"}  # a little stub instead of a long tail
+STUB = ["OO.", "OaO", "OO."]
+
 SIAMESE_MARKS = marks(
     "....................",
     "....q........q......",
@@ -230,8 +239,9 @@ COATS = {
                                 "n": (165, 120, 90), "O": (70, 45, 35)}, "green"),
     "russian blue": (SOLID_CAT, None, {"#": (140, 155, 180), "g": (170, 182, 204), "a": (140, 155, 180),
                                        "n": (140, 155, 180), "O": (50, 55, 75)}, "green"),
-    "grey tabby": (SOLID_CAT, TABBY_MARKS, {"#": (180, 182, 192), "g": (225, 226, 232), "a": (95, 95, 110),
-                                            "n": (180, 182, 192), "q": (95, 95, 110), "O": (55, 55, 68)}, "green"),
+    "grey tabby": (SOLID_CAT, GREY_TABBY_MARKS, {"#": (180, 182, 192), "g": (225, 226, 232), "a": (95, 95, 110),
+                                                 "n": (180, 182, 192), "q": (95, 95, 110), "s": (250, 250, 252),
+                                                 "O": (55, 55, 68)}, "amber"),
     "orange tabby": (SOLID_CAT, TABBY_MARKS, {"#": (248, 175, 95), "g": (255, 225, 180), "a": (210, 110, 40),
                                               "n": (248, 175, 95), "q": (210, 110, 40), "O": (110, 60, 35)}, "amber"),
     "siamese": (SOLID_CAT, SIAMESE_MARKS, {"#": (245, 232, 210), "g": (250, 242, 228), "a": (110, 80, 65),
@@ -556,6 +566,11 @@ def draw_frame(group, extras, f=0, coat="calico", eyes=None):
             for x in range(16, 20):
                 px.pop((CX + x, CY + y), None)
         stamp(TAIL_UP, CX + 16, CY + 11)
+    if coat in SHORT_TAIL:
+        for y in range(11, 19):
+            for x in range(16, 20):
+                px.pop((CX + x, CY + y), None)
+        stamp(STUB, CX + 15, CY + (14 if f % 6 >= 3 else 15))  # the stub wiggles too
     if f == 8 and "sunglasses" not in extras:  # blink
         for ex in (4, 11):
             stamp(["###", "OOO"] if coat != "siamese" else ["qqq", "OOO"], CX + ex, CY + 5)

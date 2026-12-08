@@ -231,7 +231,7 @@ beo_group = app_commands.Group(name="beo", description="About Béo")
 def info_embed(server, cat):
     embed = discord.Embed(
         title="🐱 Béo, the weather cat",
-        description=("Béo is a little pixel calico cat who dresses up for "
+        description=("Béo is a little pixel calico cat (Vietnamese for \"chubby\") who dresses up for "
                      "the weather: a nón lá in the sun, an umbrella in the rain, a scarf and beanie when it's cold. "
                      "She also has some surprises 🎁"),
         color=0xFF9EC4,
