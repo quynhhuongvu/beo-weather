@@ -23,13 +23,13 @@ COLORS = {
     # outfits
     "o": (255, 105, 170),   # sunglasses frame
     "S": (70, 30, 90),      # sunglasses lens
-    "r": (230, 60, 70),     # scarf
-    "R": (150, 30, 45),     # scarf stripe
-    "h": (110, 150, 255),   # beanie
-    "j": (80, 110, 210),    # beanie rib
-    "H": (255, 255, 255),   # pom-pom
-    "u": (255, 175, 205),   # umbrella
-    "U": (255, 120, 170),   # umbrella stripe
+    "r": (245, 105, 160),   # scarf
+    "P": (255, 255, 255),   # little hearts and dots
+    "h": (255, 160, 195),   # beanie
+    "j": (210, 60, 130),    # beanie rim
+    "D": (255, 255, 255),   # bows
+    "u": (255, 160, 195),   # umbrella
+    "U": (210, 60, 130),    # umbrella rim
     "k": (120, 80, 60),     # handle
     "N": (240, 210, 140),   # non la (straw)
     "M": (205, 165, 100),   # non la stripes
@@ -88,30 +88,30 @@ SUNGLASSES = [
 
 SCARF = [
     "rrrrrrrrrrrr",
-    "rRrRrRrRrRrR",
+    "rPrPrrrPrPrr",
     "..rr........",
-    "..RR........",
+    "..PP........",
     "..rr........",
-    "..RR........",
+    "..rr........",
 ]
 
 BEANIE = [
-    "....HH....",
+    "..........",
     "...hhhh...",
-    "..hhhhhh..",
-    ".hhhhhhhh.",
-    "hhhhhhhhhh",
-    "jhjhjhjhjh",
+    "..hhhhhhDD",
+    ".hhhhhhDPD",
+    "hhhhhhhhDD",
+    "jjjjjjjjjj",
 ]
 
 UMBRELLA = [
-    "........uUUu........",
-    ".....uuuUUUUuuu.....",
-    "...UuuuuUUUUuuuuU...",
-    "..UUuuuuUUUUuuuuUU..",
-    ".UUUuuuuUUUUuuuuUUU.",
-    "UUUUuuuuUUUUuuuuUUUU",
-    "u.Uu.uu.UU.U.uu.uU.u",
+    ".......DDuDD........",
+    ".....uuDuuuDuuu.....",
+    "...uuuuuuuuuuuuuu...",
+    "..uuuPuuuuuuuuPuuu..",
+    ".uuuuuuuuPuuuuuuuuu.",
+    "uuPuuuuuuuuuuuuuPuuu",
+    "U.UU.UU.UU.UU.UU.UU.",
 ]
 
 NON_LA = [  # Vietnamese conical hat
