@@ -165,7 +165,7 @@ W, H = 48, 40    # canvas size in pixels
 CX, CY = 15, 18  # where the cat sits
 SCALE = 10       # 48 x 40 pixels -> 480 x 400 picture
 FRAMES = 12      # frames in the GIF
-SPEED = 200      # milliseconds per frame (higher = slower)
+SPEED = 350      # milliseconds per frame (higher = slower)
 
 
 def draw_frame(group, extras, f=0):
@@ -190,24 +190,27 @@ def draw_frame(group, extras, f=0):
         stamp(CLOUD, W - 19 + drift, 3)
         stamp(CLOUD, 2 - drift, 7)
         stamp(CLOUD, 20 + drift, 1)
-    elif group in ("rain", "storm", "snow"):
-        stamp(CLOUD, W - 15 + drift, 2)
-        stamp(CLOUD, 1 - drift, 4)
+    rnd = random.Random(group)  # same "random" pattern every time
+    if group in ("rain", "storm", "snow"):
+        # (x, y) of each cloud; rain and snow only fall from underneath a cloud
+        clouds = [(4 - drift, 3), (W - 20 + drift, 2)]
+        fall = 24  # drops fall 24 pixels, then start again (2 pixels x 12 frames = a seamless loop)
+        for cx, cy in clouds:
+            top = cy + 4  # the bottom edge of this cloud
+            if group == "snow":
+                for _ in range(7):
+                    x, y, phase = cx + rnd.randrange(1, 12), rnd.randrange(fall), rnd.random() * 6
+                    sway = round(math.sin(loop + phase))
+                    stamp(SNOWFLAKE, x + sway, top + (y + f * 2) % fall)
+            else:
+                for _ in range(14):
+                    x, y = cx + rnd.randrange(2, 14), rnd.randrange(fall)
+                    stamp(["d", "d"], x, top + (y + f * 2) % fall)
+        for cx, cy in clouds:  # clouds go on top, so the drops seem to come out of them
+            stamp(CLOUD, cx, cy)
     flash = group == "storm" and f in (0, 1, 6)
     if flash:
         stamp(LIGHTNING, W - 9, 7)
-
-    rnd = random.Random(group)  # same "random" pattern every time
-    fall = 24                   # raindrops/snow fall through 24 pixels, then start again
-    if group in ("rain", "storm"):
-        for _ in range(28):
-            x, y = rnd.randrange(W), rnd.randrange(fall)
-            stamp(["d", "d"], x, 6 + (y + f * 2) % fall)
-    if group == "snow":
-        for _ in range(14):
-            x, y, phase = rnd.randrange(W - 3), rnd.randrange(fall), rnd.random() * 6
-            sway = round(math.sin(loop + phase))
-            stamp(SNOWFLAKE, x + sway, 6 + (y + f * 2) % fall)
 
     # the cat
     stamp(CAT, CX, CY)
