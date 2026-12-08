@@ -1,5 +1,7 @@
 # 🐱 Béo, the weather cat
 
+![tests](https://github.com/quynhhuongvu/beo-weather/actions/workflows/tests.yml/badge.svg)
+
 Béo is a little animated pixel calico cat (the name is Vietnamese for "chubby") who dresses up for today's weather and posts herself to Discord every morning.
 
 ![All outfits](examples/beo.gif)
@@ -21,6 +23,7 @@ Every picture is a short GIF: Béo blinks and wags her tail, rain and snow fall,
 ```bash
 pip install -r requirements.txt
 python preview.py          # draws every outfit into examples/beo.gif
+pip install pytest && pytest   # runs the tests (no internet needed)
 python weather.py Oslo   # real weather for Oslo, saves cat.gif
 ```
 
@@ -53,22 +56,9 @@ A GitHub Actions workflow (`.github/workflows/daily-cat.yml`) posts Béo every d
 3. Under **Variables**, add `CITY` with your home city, like `Hasselt` (default is Hasselt). Change it there whenever you move.
 4. Test it right away: **Actions → Daily weather cat → Run workflow**. You can type another city there to get the cat for that city once, without changing your home city.
 
-## A different look every month
+## Surprises 🎁
 
-| Month | Béo's look |
-|---|---|
-| January | 🎆 fireworks on New Year, then a mug of hot cocoa |
-| February | 🧧 Tết: red lanterns and confetti · 💌 floating hearts before Valentine's Day |
-| March | 🌷 more spring flowers every week, then butterflies |
-| April | 🥚 Easter eggs in the grass, and bunny ears in Easter week |
-| May | 🌸 a flower crown, flowers and butterflies |
-| June | 🍓 strawberries and butterflies |
-| July | 🏖️ beach ball and a sandcastle |
-| August | 🍉 watermelon |
-| September | 🍎 apples · 🏮 Tết Trung Thu: a star lantern and a mooncake |
-| October | 🎃 more pumpkins every week, and a witch hat in the last week |
-| November | 🍂 falling autumn leaves |
-| December | 🎄 Santa hat, elf hat and reindeer antlers take turns, presents pile up, and a countdown to Christmas |
+Béo has a special look for every month of the year and for holidays like Tết and Christmas. What she wears is a surprise, so wait and see!
 
 Every message also ends with a cute tip that fits the weather, like "Don't forget your umbrella today ☔".
 
@@ -79,5 +69,5 @@ Every message also ends with a cute tip that fits the weather, like "Don't forge
 - [x] Real weather for any city (Open-Meteo)
 - [x] Post the cat to Discord with a webhook
 - [x] Post every morning with GitHub Actions
+- [x] Automatic checks: tests run on GitHub on every upload
 - [ ] `/weather <city>` command: a bot on a cloud server, in Docker
-- [ ] Automatic checks (tests + CI)
