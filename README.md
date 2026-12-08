@@ -21,7 +21,7 @@ Every picture is a short GIF: Béo blinks and wags her tail, rain and snow fall,
 ```bash
 pip install -r requirements.txt
 python preview.py          # draws every outfit into examples/all-cats.gif
-python weather.py Oslo   # real weather for Oslo, saves cat.gif
+python weather.py Oslo     # real weather for Oslo, saves cat.gif
 ```
 
 Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key needed.
@@ -33,7 +33,7 @@ Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key ne
 
 ```bash
 export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
-python post_to_discord.py Oslo   # post Béo for Oslo
+python post_to_discord.py Oslo    # post Béo for Oslo
 python post_to_discord.py         # post Béo for your home city
 ```
 
