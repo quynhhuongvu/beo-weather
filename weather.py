@@ -140,7 +140,7 @@ def pick_outfit(w):
 def summary(w):
     place = f"{w['city']}, {w['country']}" if w["country"] else w["city"]
     return (f"{w['emoji']} **{place}**: {w['temp']}°C, {w['description']}\n"
-            f"High {w['high']}° / low {w['low']}° · {w['rain_chance']}% chance of rain")
+            f"high {w['high']}° / low {w['low']}° · {w['rain_chance']}% chance of rain")
 
 
 def main():

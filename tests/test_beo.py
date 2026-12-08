@@ -92,13 +92,13 @@ def test_unknown_city():
 
 def test_christmas_greeting():
     extras, greeting = special.special_day(datetime.date(2027, 12, 25))
-    assert "Merry Christmas" in greeting
+    assert "merry christmas" in greeting
     assert "santa" in extras
 
 
 def test_christmas_countdown():
     _, greeting = special.special_day(datetime.date(2027, 12, 20))
-    assert greeting == "(=^･ω･^=) 5 days until Christmas!"
+    assert greeting == "(=^･ω･^=) 5 days until christmas!"
 
 
 def test_easter_dates():
@@ -147,7 +147,7 @@ def test_discord_message():
         post_to_discord.post("https://discord.example/webhook", w, b"GIF89a...", ["*Take an umbrella!*"])
     kwargs = fake_post.call_args.kwargs
     payload = json.loads(kwargs["data"]["payload_json"])
-    assert payload["username"] == "Béo"
+    assert payload["username"] == "béo"
     assert payload["content"] == "(=･ω･=) 7°C in Oslo · rain"  # what the phone notification shows
     assert "Take an umbrella!" in payload["embeds"][0]["description"]
     assert kwargs["files"]["files[0]"][0] == "cat.gif"
@@ -231,14 +231,14 @@ def test_mycat_is_remembered(tmp_path, monkeypatch):
 def test_beo_info():
     embed = bot.info_embed({"city": "Hasselt", "channel": 1}, {"coat": "siamese"})
     fields = {f.name: f.value for f in embed.fields}
-    assert "Hasselt" in fields["Morning post here"]
-    assert fields["Your cat"] == "Siamese"
+    assert "Hasselt" in fields["morning post here"]
+    assert fields["your cat"] == "siamese"
 
 
 def test_beo_info_lists_the_cats():
     embed = bot.info_embed(None, {})
-    cats_field = next(f for f in embed.fields if f.name.startswith("Cats you can pick"))
-    assert "Tuxedo" in cats_field.value and "Béo (calico)" in cats_field.value
+    cats_field = next(f for f in embed.fields if f.name.startswith("cats you can pick"))
+    assert "tuxedo" in cats_field.value and "béo (calico)" in cats_field.value
 
 
 def test_morning_off(tmp_path, monkeypatch):
@@ -253,4 +253,10 @@ def test_morning_off(tmp_path, monkeypatch):
 def test_command_names():
     names = sorted(c.name for c in bot.tree.get_commands())
     assert names == ["beo", "cat", "forecast", "morning", "weather"]
-    assert [c.name for c in bot.beo_group.commands] == ["help"]
+    assert sorted(c.name for c in bot.beo_group.commands) == ["help", "hi"]
+
+
+def test_hellos_are_safe_for_discord():
+    for line in bot.HELLOS:
+        assert len(line) < 200
+        assert line.count("*") % 2 == 0  # *actions* stay in italics, no stray stars

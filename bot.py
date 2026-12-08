@@ -9,6 +9,7 @@ Commands:
     /morning <city>    Béo posts the weather in this channel every morning at 6:00 (admins)
     /morning off       stop the morning post in this server (admins)
     /cat <cat>         pick your own cat for /weather and /forecast (Béo the calico is the default)
+    /beo hi            say hi, and Béo says something cute back
     /beo help          everything about Béo, and the settings for this server
 
 Béo's status (under her name in the member list) follows the weather in HOME_CITY.
@@ -19,6 +20,7 @@ import datetime
 import io
 import json
 import os
+import random
 from zoneinfo import ZoneInfo
 
 import discord
@@ -36,10 +38,10 @@ SERVERS_FILE = os.path.join(DATA_DIR, "servers.json")
 USERS_FILE = os.path.join(DATA_DIR, "users.json")
 GITHUB = "https://github.com/quynhhuongvu/beo-weather"
 
-CAT_CHOICES = [app_commands.Choice(name=("Béo (calico)" if c == "calico" else c.capitalize()), value=c) for c in COATS]
+CAT_CHOICES = [app_commands.Choice(name=("béo (calico)" if c == "calico" else c), value=c) for c in COATS]
 
-NAPPING = "(=˘ω˘=)ᶻᶻ Béo is napping and can't check the weather right now. Try again in a few minutes!"
-NOT_FOUND = "(=ᵕ ‸ ᵕ=) Béo couldn't find a city called **{city}**."
+NAPPING = "(=˘ω˘=)ᶻᶻ béo is napping and can't check the weather right now. try again in a few minutes!"
+NOT_FOUND = "(=ᵕ ‸ ᵕ=) béo couldn't find a city called **{city}**."
 
 intents = discord.Intents.default()
 client = discord.Client(intents=intents)
@@ -64,21 +66,21 @@ def forecast_message(city, cat=None):
     gif = draw_forecast_gif([(d["group"], pick_outfit(d)) for d in days], **(cat or {}))
     lines = []
     for d in days:
-        name = datetime.date.fromisoformat(d["date"]).strftime("%A")
+        name = datetime.date.fromisoformat(d["date"]).strftime("%A").lower()
         lines.append(f"{d['emoji']} **{name}**: {d['low']}° to {d['high']}°, "
                      f"{d['description']} · {d['rain_chance']}% rain")
     embed = discord.Embed(
-        title=f"Béo's forecast for {days[0]['city']} ฅ^•ﻌ•^ฅ",
+        title=f"béo's forecast for {days[0]['city']} ฅ^•ﻌ•^ฅ",
         description="\n".join(lines),
         color=COLORS.get(days[0]["group"], 0x96A5E1),
     )
     embed.set_image(url="attachment://cat.gif")
-    embed.set_footer(text="Weather data by Open-Meteo.com")
+    embed.set_footer(text="weather data by Open-Meteo.com")
     return embed, gif
 
 
-@tree.command(name="weather", description="Béo shows the weather in a city")
-@app_commands.describe(city="Which city? For example: Oslo")
+@tree.command(name="weather", description="béo shows the weather in a city")
+@app_commands.describe(city="which city? for example: Oslo")
 async def weather_command(interaction: discord.Interaction, city: str):
     await interaction.response.defer(thinking=True)  # drawing takes a second
     try:
@@ -93,8 +95,8 @@ async def weather_command(interaction: discord.Interaction, city: str):
     await interaction.followup.send(content, embed=embed, file=discord.File(io.BytesIO(gif), "cat.gif"))
 
 
-@tree.command(name="forecast", description="Béo shows the next 3 days in a city")
-@app_commands.describe(city="Which city? For example: Oslo")
+@tree.command(name="forecast", description="béo shows the next 3 days in a city")
+@app_commands.describe(city="which city? for example: Oslo")
 async def forecast_command(interaction: discord.Interaction, city: str):
     await interaction.response.defer(thinking=True)
     try:
@@ -160,17 +162,17 @@ def stop_morning(guild_id):
     return True
 
 
-@tree.command(name="morning", description="Béo posts the weather here every morning (type off to stop)")
-@app_commands.describe(city="Your home city, for example: Hasselt. Or off to stop", cat="Which cat posts here (Béo by default)")
+@tree.command(name="morning", description="béo posts the weather here every morning (type off to stop)")
+@app_commands.describe(city="your home city, for example: Hasselt. or off to stop", cat="which cat posts here (béo by default)")
 @app_commands.choices(cat=CAT_CHOICES)
 @app_commands.default_permissions(manage_guild=True)  # only server admins see this command
 @app_commands.guild_only()
 async def morning_command(interaction: discord.Interaction, city: str, cat: str = "calico"):
     if city.strip().lower() in ("off", "stop"):
         if stop_morning(interaction.guild_id):
-            await interaction.response.send_message("(｡•́︿•̀｡) Okay, no more morning posts here. Use /morning <city> to bring Béo back!")
+            await interaction.response.send_message("(｡•́︿•̀｡) okay, no more morning posts here. use /morning <city> to bring béo back!")
         else:
-            await interaction.response.send_message("Béo wasn't posting here in the morning anyway (=^･ω･^=)")
+            await interaction.response.send_message("béo wasn't posting here in the morning anyway (=^･ω･^=)")
         return
     await interaction.response.defer(thinking=True)
     try:
@@ -191,7 +193,7 @@ async def morning_command(interaction: discord.Interaction, city: str, cat: str 
     }
     save_servers(servers)
     await interaction.followup.send(
-        f"(ﾉ◕ヮ◕)ﾉ Home is now **{w['city']}**! Béo will post here every morning at {MORNING_HOUR}:00. This is today:",
+        f"(ﾉ◕ヮ◕)ﾉ home is now **{w['city']}**! béo will post here every morning at {MORNING_HOUR}:00. this is today:",
         embed=embed, file=discord.File(io.BytesIO(gif), "cat.gif"))
 
 
@@ -215,56 +217,84 @@ async def morning_posts():
 
 # ---------- pick your own cat ----------
 
-@tree.command(name="cat", description="Pick your own cat for /weather and /forecast")
-@app_commands.describe(cat="Which cat?")
+@tree.command(name="cat", description="pick your own cat for /weather and /forecast")
+@app_commands.describe(cat="which cat?")
 @app_commands.choices(cat=CAT_CHOICES)
 async def cat_command(interaction: discord.Interaction, cat: str):
     set_my_cat(interaction.user.id, cat)
     gif = await asyncio.to_thread(draw_cat_gif, "sun", [], cat)
-    name = "Béo" if cat == "calico" else f"your {cat} cat"
+    name = "béo" if cat == "calico" else f"your {cat} cat"
     await interaction.response.send_message(
-        f"ฅ^•ﻌ•^ฅ Meet {name}! From now on, /weather and /forecast show this cat for you.",
+        f"ฅ^•ﻌ•^ฅ meet {name}! from now on, /weather and /forecast show this cat for you.",
         file=discord.File(io.BytesIO(gif), "cat.gif"), ephemeral=True)
 
 
 # ---------- /beo help ----------
 
-beo_group = app_commands.Group(name="beo", description="About Béo")
+beo_group = app_commands.Group(name="beo", description="about béo")
 
 def info_embed(server, cat):
     embed = discord.Embed(
-        title="Béo, the weather cat ₍^. .^₎⟆",
-        description=("Béo is a little pixel calico cat who dresses up for "
+        title="béo, the weather cat ₍^. .^₎⟆",
+        description=("béo is a little pixel calico cat who dresses up for "
                      "the weather: a nón lá in the sun, an umbrella in the rain, a scarf and beanie when it's cold. "
-                     "She also has some surprises (=^･ω･^=)"),
+                     "she also has some surprises (=^･ω･^=)"),
         color=0xFF9EC4,
     )
-    embed.add_field(name="Commands", inline=False, value=(
+    embed.add_field(name="commands", inline=False, value=(
         "`/weather <city>` the weather anywhere, right now\n"
         "`/forecast <city>` the next 3 days\n"
         "`/cat` pick your own cat\n"
         "`/morning <city>` a morning post in this channel (admins)\n"
         "`/morning off` stop the morning post (admins)\n"
+        "`/beo hi` say hi to béo\n"
         "`/beo help` this page"))
-    cats = ", ".join("Béo (calico)" if c == "calico" else c.capitalize() for c in COATS)
-    embed.add_field(name=f"Cats you can pick with /cat ({len(COATS)})", inline=False, value=(
+    cats = ", ".join("béo (calico)" if c == "calico" else c for c in COATS)
+    embed.add_field(name=f"cats you can pick with /cat ({len(COATS)})", inline=False, value=(
         cats))
     if server:
         home = f"**{server['city']}**, every day at {MORNING_HOUR}:00 in <#{server['channel']}>"
     else:
-        home = "Not set yet. An admin can use `/morning <city>`."
-    embed.add_field(name="Morning post here", value=home, inline=False)
+        home = "not set yet. an admin can use `/morning <city>`."
+    embed.add_field(name="morning post here", value=home, inline=False)
     coat = cat.get("coat", "calico")
-    embed.add_field(name="Your cat", value="Béo (calico)" if coat == "calico" else coat.capitalize(), inline=True)
-    embed.add_field(name="Code", value=f"[Béo on GitHub]({GITHUB})", inline=False)
-    embed.set_footer(text="Weather data by Open-Meteo.com")
+    embed.add_field(name="your cat", value="béo (calico)" if coat == "calico" else coat, inline=True)
+    embed.add_field(name="code", value=f"[béo on GitHub]({GITHUB})", inline=False)
+    embed.set_footer(text="weather data by Open-Meteo.com")
     return embed
 
 
-@beo_group.command(name="help", description="Everything about Béo")
+@beo_group.command(name="help", description="everything about béo")
 async def help_command(interaction: discord.Interaction):
     server = load_servers().get(str(interaction.guild_id)) if interaction.guild_id else None
     await interaction.response.send_message(embed=info_embed(server, my_cat(interaction.user.id)))
+
+
+HELLOS = [
+    "meow! (=^･ω･^=)",
+    "hi hi! did you drink some water today? (=^‿^=)",
+    "*stretches* oh, hello! ฅ^•ﻌ•^ฅ",
+    "béo is here! ready to check the sky for you ☼(=^ω^=)",
+    "purrrr... (=˘ω˘=)",
+    "you again! béo's favorite human (=^･ω･^=)♡",
+    "i was napping... but okay, hi (=-ω-=)",
+    "*sniffs the air* smells like weather (=･ω･=)",
+    "hello! don't forget your umbrella, just in case ヽ(=･ω･=)",
+    "mrrp? ₍^. .^₎⟆",
+    "*knocks a cup off the table* oh. hi (=ↀωↀ=)",
+    "béo says: you're doing great today ✿(=^‿^=)",
+    "i counted the clouds today. there were many (=･ω･=)",
+    "*rolls over* belly rubs? no, wait, trap (=^ω^=)",
+    "good to see you! stay cozy (=˘ω˘=)",
+    "hi! if it rains, we stay inside together ヽ｀(=^･ω･^=)",
+    "*slow blink* that means i like you (=^-ω-^=)",
+    "meow meow! that's cat for hello ฅ^•ﻌ•^ฅ",
+]
+
+
+@beo_group.command(name="hi", description="say hi to béo")
+async def hi_command(interaction: discord.Interaction):
+    await interaction.response.send_message(random.choice(HELLOS))
 
 
 tree.add_command(beo_group)

@@ -72,13 +72,13 @@ def make_embed(w, extra_lines=()):
         "description": "\n\n".join([summary(w), *extra_lines]),
         "color": COLORS.get(w["group"], 0x96A5E1),
         "image": {"url": "attachment://cat.gif"},
-        "footer": {"text": "Weather data by Open-Meteo.com"},
+        "footer": {"text": "weather data by Open-Meteo.com"},
     }
 
 
 def post(webhook_url, w, gif, extra_lines=()):
     payload = {
-        "username": "Béo",
+        "username": "béo",
         "content": notification(w),
         "embeds": [make_embed(w, extra_lines)],
     }

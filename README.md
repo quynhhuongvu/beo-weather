@@ -43,6 +43,7 @@ Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key ne
 | `/cat <cat>` | pick your own cat for `/weather` and `/forecast` |
 | `/morning <city>` | posts the weather in this channel every morning at 6:00 (in that city's time). Admins only |
 | `/morning off` | stops the morning post in this server. Admins only |
+| `/beo hi` | say hi, and Béo says something cute back |
 | `/beo help` | everything about Béo, and this server's settings |
 
 Béo is the main weather cat, but everyone can pick their own with `/cat`, and admins can pick the cat for the morning post in `/morning`:
@@ -120,7 +121,7 @@ A GitHub Actions workflow (`.github/workflows/daily-cat.yml`) posts Béo every d
 
 Béo has a special look for every month of the year and for holidays like Tết and Christmas. What she wears is a surprise, so wait and see!
 
-Every message also ends with a cute tip that fits the weather, like "Don't forget your umbrella today ヽ｀(=･ω･=)".
+Every message also ends with a cute tip that fits the weather, like "don't forget your umbrella today ヽ｀(=･ω･=)".
 
 ## Roadmap
 
