@@ -52,13 +52,3 @@ A GitHub Actions workflow (`.github/workflows/daily-cat.yml`) posts the cat ever
 2. Under **Secrets**, add `DISCORD_WEBHOOK_URL` with your webhook URL.
 3. Under **Variables**, add `CITY` with your home city, like `Hasselt` (default is Hasselt). Change it there whenever you move.
 4. Test it right away: **Actions → Daily weather cat → Run workflow**.
-
-## Roadmap
-
-- [x] Pixel cat + outfits
-- [x] Animated GIF
-- [x] Real weather for any city (Open-Meteo)
-- [x] Post the cat to Discord with a webhook
-- [x] Post every morning with GitHub Actions
-- [ ] Run it in Docker
-- [ ] Automatic checks (tests + CI)
