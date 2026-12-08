@@ -1,4 +1,4 @@
-"""Posts today's weather cat to a Discord channel through a webhook.
+"""Posts Béo, the weather cat, to a Discord channel through a webhook.
 
     export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
     python post_to_discord.py Paris
@@ -51,7 +51,7 @@ def set_home(city):
 
 def post(webhook_url, w, gif):
     payload = {
-        "username": "Weather Cat",
+        "username": "Béo",
         # the short line your phone notification shows
         "content": f"{w['emoji']} {w['temp']}°C in {w['city']} · {w['description']}",
         "embeds": [{

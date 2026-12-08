@@ -1,20 +1,20 @@
-# 🐱 Weather Cat
+# 🐱 Béo, the weather cat
 
-A little animated pixel calico cat that dresses up for today's weather and posts itself to Discord every morning.
+Béo is a little animated pixel calico cat (the name is Vietnamese for "chubby") who dresses up for today's weather and posts herself to Discord every morning.
 
 ![All outfits](examples/all-cats.gif)
 
 ## Outfits
 
-| Weather | The cat wears |
+| Weather | Béo wears |
 |---|---|
 | ☀️ Sunny and 20° or warmer | 😎 heart sunglasses |
 | 🌧️ Rain, snow, storm, or 60%+ chance of rain | ☂️ umbrella |
 | 🧣 5° or colder | scarf |
 | 🥶 0° or colder, or snow | scarf + beanie |
 
-The cat and everything it wears are drawn in code: each sprite is a grid of letters, and every letter is a color.
-Every picture is a short GIF: the cat blinks and wags its tail, rain and snow fall, the sun twinkles and lightning flashes.
+Béo and everything she wears are drawn in code: each sprite is a grid of letters, and every letter is a color.
+Every picture is a short GIF: Béo blinks and wags its tail, rain and snow fall, the sun twinkles and lightning flashes.
 
 ## Try it
 
@@ -33,8 +33,8 @@ Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key ne
 
 ```bash
 export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
-python post_to_discord.py Paris   # post the cat for Paris
-python post_to_discord.py         # post the cat for your home city
+python post_to_discord.py Paris   # post Béo for Paris
+python post_to_discord.py         # post Béo for your home city
 ```
 
 The first time you run it without a city, it asks where you live and remembers it.
@@ -46,9 +46,19 @@ Keep the webhook URL secret: anyone who has it can post in your channel.
 
 ## Every morning, automatically
 
-A GitHub Actions workflow (`.github/workflows/daily-cat.yml`) posts the cat every day at 6:00 Belgian time, in summer and winter. No server needed. The message starts with a short line like `🌧️ 3°C in Hasselt · rain`, so your phone notification already tells you the temperature.
+A GitHub Actions workflow (`.github/workflows/daily-cat.yml`) posts Béo every day at 6:00 Belgian time, in summer and winter. No server needed. The message starts with a short line like `🌧️ 3°C in Hasselt · rain`, so your phone notification already tells you the temperature.
 
 1. In the repo, go to **Settings → Secrets and variables → Actions**.
 2. Under **Secrets**, add `DISCORD_WEBHOOK_URL` with your webhook URL.
 3. Under **Variables**, add `CITY` with your home city, like `Hasselt` (default is Hasselt). Change it there whenever you move.
 4. Test it right away: **Actions → Daily weather cat → Run workflow**.
+
+## Roadmap
+
+- [x] Pixel cat + outfits
+- [x] Animated GIF
+- [x] Real weather for any city (Open-Meteo)
+- [x] Post the cat to Discord with a webhook
+- [x] Post every morning with GitHub Actions
+- [ ] Run it in Docker
+- [ ] Automatic checks (tests + CI)
