@@ -38,6 +38,8 @@ GITHUB = "https://github.com/quynhhuongvu/beo-weather"
 
 CAT_CHOICES = [app_commands.Choice(name=("Béo (calico)" if c == "calico" else c.capitalize()), value=c) for c in COATS]
 
+NAPPING = "😴 Béo is napping and can't check the weather right now. Try again in a few minutes!"
+
 intents = discord.Intents.default()
 client = discord.Client(intents=intents)
 tree = app_commands.CommandTree(client)
@@ -83,6 +85,10 @@ async def weather_command(interaction: discord.Interaction, city: str):
     except CityNotFound:
         await interaction.followup.send(f"😿 Béo couldn't find a city called **{city}**.")
         return
+    except Exception as e:  # weather service down, no internet...
+        print(f"/{interaction.command.name} {city!r} failed: {e}")
+        await interaction.followup.send(NAPPING)
+        return
     await interaction.followup.send(content, embed=embed, file=discord.File(io.BytesIO(gif), "cat.gif"))
 
 
@@ -94,6 +100,10 @@ async def forecast_command(interaction: discord.Interaction, city: str):
         embed, gif = await asyncio.to_thread(forecast_message, city, my_cat(interaction.user.id))
     except CityNotFound:
         await interaction.followup.send(f"😿 Béo couldn't find a city called **{city}**.")
+        return
+    except Exception as e:  # weather service down, no internet...
+        print(f"/{interaction.command.name} {city!r} failed: {e}")
+        await interaction.followup.send(NAPPING)
         return
     await interaction.followup.send(embed=embed, file=discord.File(io.BytesIO(gif), "cat.gif"))
 
@@ -151,6 +161,10 @@ async def sethome_command(interaction: discord.Interaction, city: str, cat: str 
         w, _, embed, gif = await asyncio.to_thread(weather_message, city, {"coat": cat})
     except CityNotFound:
         await interaction.followup.send(f"😿 Béo couldn't find a city called **{city}**.")
+        return
+    except Exception as e:  # weather service down, no internet...
+        print(f"/{interaction.command.name} {city!r} failed: {e}")
+        await interaction.followup.send(NAPPING)
         return
     servers = load_servers()
     servers[str(interaction.guild_id)] = {
