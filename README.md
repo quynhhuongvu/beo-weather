@@ -20,8 +20,8 @@ Every picture is a short GIF: Béo blinks and wags her tail, rain and snow fall,
 
 ```bash
 pip install -r requirements.txt
-python preview.py          # draws every outfit into examples/all-cats.gif
-python weather.py Oslo     # real weather for Oslo, saves cat.gif
+python preview.py          # draws every outfit into examples/beo.gif
+python weather.py Oslo   # real weather for Oslo, saves cat.gif
 ```
 
 Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key needed.
@@ -33,7 +33,7 @@ Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key ne
 
 ```bash
 export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
-python post_to_discord.py Oslo    # post Béo for Oslo
+python post_to_discord.py Oslo   # post Béo for Oslo
 python post_to_discord.py         # post Béo for your home city
 ```
 
@@ -52,6 +52,25 @@ A GitHub Actions workflow (`.github/workflows/daily-cat.yml`) posts Béo every d
 2. Under **Secrets**, add `DISCORD_WEBHOOK_URL` with your webhook URL.
 3. Under **Variables**, add `CITY` with your home city, like `Hasselt` (default is Hasselt). Change it there whenever you move.
 4. Test it right away: **Actions → Daily weather cat → Run workflow**. You can type another city there to get the cat for that city once, without changing your home city.
+
+## A different look every month
+
+| Month | Béo's look |
+|---|---|
+| January | 🎆 fireworks on New Year, then a mug of hot cocoa |
+| February | 🧧 Tết: red lanterns and confetti · 💌 floating hearts before Valentine's Day |
+| March | 🌷 more spring flowers every week, then butterflies |
+| April | 🥚 Easter eggs in the grass, and bunny ears in Easter week |
+| May | 🌸 a flower crown, flowers and butterflies |
+| June | 🍓 strawberries and butterflies |
+| July | 🏖️ beach ball and a sandcastle |
+| August | 🍉 watermelon |
+| September | 🍎 apples · 🏮 Tết Trung Thu: a star lantern and a mooncake |
+| October | 🎃 more pumpkins every week, and a witch hat in the last week |
+| November | 🍂 falling autumn leaves |
+| December | 🎄 Santa hat, elf hat and reindeer antlers take turns, presents pile up, and a countdown to Christmas |
+
+Every message also ends with a cute tip that fits the weather, like "Don't forget your umbrella today ☔".
 
 ## Roadmap
 

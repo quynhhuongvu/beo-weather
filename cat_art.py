@@ -28,6 +28,19 @@ COLORS = {
     "h": (255, 160, 195),   # beanie
     "j": (210, 60, 130),    # beanie rim
     "D": (255, 255, 255),   # bows
+    "A": (225, 45, 60),     # santa hat / lantern red
+    "W": (255, 255, 255),   # santa hat fluff
+    "B": (255, 205, 60),    # gold
+    "t": (60, 150, 85),     # elf hat green
+    "J": (185, 125, 70),    # antlers
+    "K": (245, 140, 40),    # pumpkin / leaves orange
+    "R": (215, 85, 45),     # autumn leaves red
+    "Q": (110, 65, 160),    # witch hat purple
+    "I": (190, 160, 255),   # lavender (eggs, flowers)
+    "H": (255, 95, 120),    # watermelon / hearts
+    "l": (150, 95, 60),     # mug, mooncake, stems
+    "m": (230, 170, 90),    # mooncake golden
+    "X": (120, 190, 255),   # present blue
     "u": (255, 160, 195),   # umbrella
     "U": (210, 60, 130),    # umbrella rim
     "k": (120, 80, 60),     # handle
@@ -130,6 +143,96 @@ PAW = [  # front paw that holds the umbrella
     ".OO.",
 ]
 
+SANTA = [  # December: Santa hat, the tip bends over with a pom-pom
+    "...AAAAA....",
+    "..AAAAAAAAA.",
+    "..AAAAAAAAWW",
+    ".AAAAAAA..WW",
+    "AAAAAAAAAA..",
+    "WWWWWWWWWW..",
+    "CWCWCWCWCW..",
+]
+
+ELF = [  # December: elf hat with a bell
+    ".....Bt.....",
+    ".....ttt....",
+    "....ttttt...",
+    "...ttttttt..",
+    "..ttttttttt.",
+    ".AAAAAAAAAA.",
+]
+
+ANTLERS = [  # December: reindeer antlers (and a red nose, see draw_frame)
+    "J.J......J.J",
+    "JJJ......JJJ",
+    ".JJ......JJ.",
+    "..J......J..",
+]
+
+GIFTS = [  # December: presents that pile up as Christmas gets closer
+    (["A.A..", ".A...", "bbAbb", "bbAbb", "bbAbb"], 2, -6),
+    (["..B..", "XXBXX", "XXBXX", "XXBXX"], 37, -5),
+    (["B.B..", ".B...", "ttBtt", "ttBtt", "ttBtt"], 8, -6),
+    (["..W..", "AAWAA", "AAWAA", "AAWAA"], 42, -5),
+    (["..A.", "BBAB", "BBAB"], 3, -9),
+    (["..A..", "WWAWW", "WWAWW"], 38, -8),
+]
+
+LANTERN = [  # Tet
+    ".B.",
+    "AAA",
+    "ABA",
+    "AAA",
+    ".B.",
+]
+
+# ---- monthly decorations ----
+# each item: (sprite, x, y counted from the bottom of the picture)
+DECOR = {
+    "cocoa": [([".WWW.", "WpWWl", "WWWWl", ".WWW."], 38, -6)],
+    "spring": [(["p.", "t."], 3, -5), (["B.", "t."], 7, -4), (["I.", "t."], 39, -5), (["p.", "t."], 44, -4), (["W.", "t."], 11, -4)],
+    "eggs": [([".X.", "XWX", "XXX"], 4, -5), ([".p.", "pBp", "ppp"], 9, -5), ([".B.", "BIB", "BBB"], 38, -5), ([".I.", "IpI", "III"], 43, -5)],
+    "strawberries": [(["t.t", "AAA", "ABA", ".A."], 4, -6), (["t.t", "AAA", "ABA", ".A."], 9, -5), (["t.t", "AAA", "ABA", ".A."], 40, -6)],
+    "summer": [([".AW.", "AWXB", "WXBA", ".BA."], 4, -6), (["...B...", "..BBB..", ".BBBBB.", "BBBBBBB"], 37, -6)],
+    "watermelon": [(["HnHHnH", ".HHHH.", "..tt.."], 4, -5), (["HHnH", ".tt."], 40, -4)],
+    "mooncake": [([".mmmm.", "mmllmm", "mlmmlm", ".mmmm."], 39, -6)],
+    "apples": [(["l.", "AA"], 5, -4), (["t.", "AA"], 9, -4), ([".l", "AA"], 41, -4)],
+    "pumpkins": [([".l.", "KKK", "KnK", "KKK"], 3, -6), ([".t..", "KKKK", "KnnK", "KKKK"], 38, -6),
+                 ([".l.", "KKK", "KKK"], 9, -5), ([".l.", "KKK", "KKK"], 43, -5), ([".t.", "KKK", "KKK"], 5, -9)],
+}
+
+WITCH = [  # October: witch hat
+    "......QQ...",
+    ".....QQQ...",
+    "....QQQQ...",
+    "...QQQQQQ..",
+    "...BBBBBB..",
+    "QQQQQQQQQQQQ",
+]
+
+BUNNY = [  # Easter: bunny ears
+    ".WW......WW.",
+    ".WpW....WpW.",
+    ".WpW....WpW.",
+    "..WW....WW..",
+]
+
+CROWN = [  # May: flower crown
+    ".p.B.I.p.B.I",
+    "ttttttttttt.",
+]
+
+STAR_LANTERN = [  # Tet Trung Thu: star lantern on a stick
+    "l.....",
+    ".l....",
+    "..l...",
+    "...B..",
+    "..BAB.",
+    "BAAAAB",
+    ".BAAB.",
+    ".B..B.",
+]
+
 SUN = [
     "...Y....Y...",
     "....yyyy....",
@@ -180,7 +283,10 @@ SPEED = 350      # milliseconds per frame (higher = slower)
 
 def draw_frame(group, extras, f=0):
     """Draws frame f of the animation as a small (W x H) image.
-    group: sun / cloudy / rain / snow / storm. extras: umbrella, scarf, hat, sunglasses."""
+    group: sun / cloudy / rain / snow / storm.
+    extras: umbrella, scarf, hat, nonla, and for special days santa, tet."""
+    if {"santa", "elf", "reindeer", "witch", "bunny", "crown"} & set(extras):  # a special hat replaces the normal one
+        extras = [e for e in extras if e not in ("hat", "nonla")] + ["hat_special"]
     px = {}
 
     def stamp(rows, ox, oy):
@@ -222,9 +328,62 @@ def draw_frame(group, extras, f=0):
     if flash:
         stamp(LIGHTNING, W - 9, 7)
 
+    # presents under the tree, e.g. "gifts3" = 3 presents
+    for e in extras:
+        if e.startswith("gifts"):
+            for rows, gx, gy in GIFTS[:int(e[5:])]:
+                stamp(rows, gx, H + gy)
+
+    # monthly decorations on the ground (e.g. "pumpkins3" = the first 3 pumpkins)
+    for e in extras:
+        name = e.rstrip("0123456789")
+        if name in DECOR:
+            count = int(e[len(name):] or len(DECOR[name]))
+            for rows, dx, dy in DECOR[name][:count]:
+                stamp(rows, dx, H + dy)
+
+    # things flying through the sky
+    prnd = random.Random("sky")
+    if "fireworks" in extras:
+        for i, (bx, by) in enumerate(((8, 6), (38, 9), (24, 4))):
+            r = (f + i * 4) % 6  # each firework grows, then fades
+            if 1 <= r <= 4:
+                col = "XpBW"[i % 4] if r < 4 else "C"
+                for dx, dy in ((r, 0), (-r, 0), (0, r), (0, -r), (r - 1, r - 1), (1 - r, r - 1), (r - 1, 1 - r), (1 - r, 1 - r)):
+                    stamp([col], bx + dx, by + dy)
+    if "hearts" in extras:
+        for i in range(6):
+            x, y = prnd.randrange(2, W - 5), prnd.randrange(24)
+            stamp(["p.p", "ppp", ".p."], x + round(math.sin(loop + i)), H - 6 - (y + f * 2) % 24)
+    if "butterfly" in extras:  # two big butterflies, high up and away from Béo
+        for i, (bx, by, col) in enumerate(((5, 7, "p"), (37, 15, "I"))):
+            x, y = bx + round(3 * math.sin(loop + i * 2)), by + round(2 * math.cos(2 * loop + i))
+            c = col
+            rows = ([c + c + "." + c + c, c + c + "n" + c + c, "." + c + "n" + c + ".", c + "..." + c] if f % 4 < 2
+                    else ["." + c + "." + c + ".", "." + c + "n" + c + ".", "..n..", "....."])
+            stamp(rows, x, y)
+    if "leaves" in extras:
+        for i in range(10):
+            x, y, phase = prnd.randrange(W - 2), prnd.randrange(24), prnd.random() * 6
+            stamp(["KR"[i % 2] + ".", "." + "KRB"[i % 3]], x + round(2 * math.sin(loop + phase)), 6 + (y + f * 2) % 24)
+    if "starlantern" in extras:
+        stamp(STAR_LANTERN, 40 + round(math.sin(loop)), 10)
+
+    # red and gold confetti and lanterns for Tet
+    if "tet" in extras:
+        colors = "BA"
+        crnd = random.Random("confetti")
+        for i in range(16):
+            x, y = crnd.randrange(W), crnd.randrange(24)
+            stamp([colors[i % len(colors)]], x + round(math.sin(loop + i)), 4 + (y + f * 2) % 24)
+    if "tet" in extras:
+        swing = round(math.sin(loop))
+        stamp(LANTERN, 2 + swing, 1)
+        stamp(LANTERN, W - 5 - swing, 1)
+
     # umbrella stick, drawn before the cat so it goes behind her head and shoulder
     if "umbrella" in extras:
-        top = CY - (10 if "hat" in extras else 9) + 7
+        top = CY - (10 if {"santa", "elf", "reindeer", "hat", "witch", "bunny"} & set(extras) else 9) + 7
         (x0, y0), (x1, y1) = (UX + 10, top), (CX + 1, CY + 12)
         for i in range(y1 - y0 + 1):
             stamp(["k"], round(x0 + (x1 - x0) * i / (y1 - y0)), y0 + i)
@@ -247,10 +406,23 @@ def draw_frame(group, extras, f=0):
         stamp(SCARF, CX + 3, CY + 9)
     if "hat" in extras:
         stamp(BEANIE, CX + 4, CY - 1)
+    if "santa" in extras:
+        stamp(SANTA, CX + 4, CY - 2)
+    if "elf" in extras:
+        stamp(ELF, CX + 3, CY - 2)
+    if "witch" in extras:
+        stamp(WITCH, CX + 3, CY - 2)
+    if "bunny" in extras:
+        stamp(BUNNY, CX + 3, CY - 3)
+    if "crown" in extras:
+        stamp(CROWN, CX + 3, CY + 2)
+    if "reindeer" in extras:
+        stamp(ANTLERS, CX + 3, CY - 1)
+        stamp(["AA"], CX + 8, CY + 7)  # red Rudolph nose
     if "nonla" in extras:
         stamp(NON_LA, CX - 1, CY - 2)
     if "umbrella" in extras:
-        stamp(UMBRELLA, UX, CY - (10 if "hat" in extras else 9))
+        stamp(UMBRELLA, UX, CY - (10 if {"santa", "elf", "reindeer", "hat", "witch", "bunny"} & set(extras) else 9))
         stamp(PAW, CX, CY + 11)  # her paw holding the stick
 
     # sky gradient (lighter when lightning flashes)
