@@ -2,6 +2,7 @@
 
 Béo is a little animated pixel calico cat (the name is Vietnamese for "chubby") who dresses up for today's weather and posts herself to Discord every morning.
 
+![All outfits](examples/beo.gif)
 
 ## Outfits
 
