@@ -1,0 +1,64 @@
+# 🐱 Weather Cat
+
+A little animated pixel calico cat that dresses up for today's weather and posts itself to Discord every morning.
+
+![All outfits](examples/all-cats.gif)
+
+## Outfits
+
+| Weather | The cat wears |
+|---|---|
+| ☀️ Sunny and 20° or warmer | 😎 heart sunglasses |
+| 🌧️ Rain, snow, storm, or 60%+ chance of rain | ☂️ umbrella |
+| 🧣 5° or colder | scarf |
+| 🥶 0° or colder, or snow | scarf + beanie |
+
+The cat and everything it wears are drawn in code: each sprite is a grid of letters, and every letter is a color.
+Every picture is a short GIF: the cat blinks and wags its tail, rain and snow fall, the sun twinkles and lightning flashes.
+
+## Try it
+
+```bash
+pip install -r requirements.txt
+python preview.py          # draws every outfit into examples/all-cats.gif
+python weather.py Paris   # real weather for Paris, saves cat.gif
+```
+
+Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key needed.
+
+## Post it to Discord
+
+1. In Discord, open your channel's settings → **Integrations** → **Webhooks** → **New Webhook**, and copy the webhook URL.
+2. Run:
+
+```bash
+export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
+python post_to_discord.py Paris   # post the cat for Paris
+python post_to_discord.py         # post the cat for your home city
+```
+
+The first time you run it without a city, it asks where you live and remembers it.
+Change it any time with `python post_to_discord.py --set-home Antwerp`.
+
+Works for any city in the world.
+
+Keep the webhook URL secret: anyone who has it can post in your channel.
+
+## Every morning, automatically
+
+A GitHub Actions workflow (`.github/workflows/daily-cat.yml`) posts the cat every day at 6:00 Belgian time, in summer and winter. No server needed. The message starts with a short line like `🌧️ 3°C in Hasselt · rain`, so your phone notification already tells you the temperature.
+
+1. In the repo, go to **Settings → Secrets and variables → Actions**.
+2. Under **Secrets**, add `DISCORD_WEBHOOK_URL` with your webhook URL.
+3. Under **Variables**, add `CITY` with your home city, like `Hasselt` (default is Hasselt). Change it there whenever you move.
+4. Test it right away: **Actions → Daily weather cat → Run workflow**.
+
+## Roadmap
+
+- [x] Pixel cat + outfits
+- [x] Animated GIF
+- [x] Real weather for any city (Open-Meteo)
+- [x] Post the cat to Discord with a webhook
+- [x] Post every morning with GitHub Actions
+- [ ] Run it in Docker
+- [ ] Automatic checks (tests + CI)

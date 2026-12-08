@@ -1,0 +1,281 @@
+"""Draws the pixel cat. Every sprite is a grid of letters, each letter is a color ('.' = see-through)."""
+
+import io
+import math
+import random
+
+from PIL import Image
+
+COLORS = {
+    # cat (calico)
+    "O": (70, 52, 52),      # outline
+    "#": (252, 248, 242),   # white fur
+    "g": (236, 226, 214),   # belly / paws shade
+    "a": (240, 145, 60),    # orange patch
+    "n": (45, 42, 52),      # black patch
+    "i": (255, 160, 190),   # inner ear
+    "e": (80, 170, 255),    # left eye (blue)
+    "f": (255, 185, 50),    # right eye (amber)
+    "E": (25, 25, 35),      # pupil
+    "w": (255, 255, 255),   # shine
+    "b": (255, 130, 165),   # blush
+    "p": (255, 110, 150),   # nose
+    # outfits
+    "o": (255, 105, 170),   # sunglasses frame
+    "S": (70, 30, 90),      # sunglasses lens
+    "r": (230, 60, 70),     # scarf
+    "R": (150, 30, 45),     # scarf stripe
+    "h": (110, 150, 255),   # beanie
+    "j": (80, 110, 210),    # beanie rib
+    "H": (255, 255, 255),   # pom-pom
+    "u": (255, 175, 205),   # umbrella
+    "U": (255, 120, 170),   # umbrella stripe
+    "k": (120, 80, 60),     # handle
+    # sky
+    "y": (255, 215, 70),    # sun
+    "Y": (255, 240, 150),   # sun rays
+    "V": (255, 240, 150),   # sun shine
+    "c": (250, 250, 255),   # cloud
+    "C": (215, 222, 235),   # cloud shade
+    "d": (165, 205, 255),   # raindrop
+    "z": (255, 235, 80),    # lightning
+    "x": (255, 255, 255),   # snowflake
+    "G": (110, 190, 110),   # grass
+    "F": (85, 160, 90),     # grass dark
+}
+
+SKY = {  # (top color, bottom color)
+    "sun": ((95, 180, 255), (255, 205, 235)),
+    "cloudy": ((150, 165, 225), (245, 200, 225)),
+    "rain": ((80, 100, 170), (170, 150, 210)),
+    "snow": ((170, 195, 250), (245, 225, 255)),
+    "storm": ((40, 35, 85), (120, 70, 140)),
+}
+
+HILLS = {  # (back hill, front grass, grass dark)
+    "sun": ((150, 215, 130), (100, 195, 110), (80, 170, 95)),
+    "cloudy": ((140, 200, 150), (95, 180, 120), (75, 155, 105)),
+    "rain": ((100, 160, 140), (75, 145, 115), (60, 125, 100)),
+    "snow": ((235, 240, 255), (255, 255, 255), (215, 225, 245)),
+    "storm": ((80, 110, 120), (60, 100, 95), (45, 80, 80)),
+}
+FLOWERS = [(255, 120, 170), (255, 225, 90), (255, 255, 255), (180, 140, 255)]
+
+CAT = [
+    "...OO........OO.....",
+    "...OaO......OnO.....",
+    "...OaiO....OinO.....",
+    "...Oai#OOOO#inO.....",
+    "..Oaa#########nO....",
+    "..O#eEe####fEf#O....",
+    "..O#eEe####fEf#O....",
+    "..O#bb##pp##bb#O....",
+    "..O############O....",
+    "...O##########O.....",
+    "...Onn########O.....",
+    "...Onnngggg##aO.....",
+    "..O#nnngggg#aaaO..OO",
+    "..O##n#gggg#aaaO.OaO",
+    "..O####gggg#aaaOOaO.",
+    "..O####gggg##aaOaO..",
+    "..O#####gg####aOnO..",
+    "..O############OnO..",
+    "..O###gg##gg###OO...",
+    "...OOOOOOOOOOOO.....",
+]
+
+SUNGLASSES = [
+    "oooooooooooo",
+    "oSwSo..oSwSo",
+    "oSSSo..oSSSo",
+    ".oSo....oSo.",
+]
+
+SCARF = [
+    "rrrrrrrrrrrr",
+    "rRrRrRrRrRrR",
+    "..rr........",
+    "..RR........",
+    "..rr........",
+    "..RR........",
+]
+
+BEANIE = [
+    "....HH....",
+    "...hhhh...",
+    "..hhhhhh..",
+    ".hhhhhhhh.",
+    "hhhhhhhhhh",
+    "jhjhjhjhjh",
+]
+
+UMBRELLA = [
+    "........uUUu........",
+    ".....uuuUUUUuuu.....",
+    "...UuuuuUUUUuuuuU...",
+    "..UUuuuuUUUUuuuuUU..",
+    ".UUUuuuuUUUUuuuuUUU.",
+    "UUUUuuuuUUUUuuuuUUUU",
+    "u.Uu.uu.UU.U.uu.uU.u",
+    "..........k.........",
+    "..........k.........",
+]
+
+SUN = [
+    "...Y....Y...",
+    "....yyyy....",
+    "Y.yyyyyyyy.Y",
+    "..yyVyyyyy..",
+    ".yyyVyyyyyy.",
+    ".yyyyyyyyyy.",
+    "..yyyyyyyy..",
+    "Y.yyyyyyyy.Y",
+    "....yyyy....",
+    "...Y....Y...",
+]
+
+TAIL_UP = [  # second tail position for the wag
+    "OO.",
+    "OaO",
+    "OaO",
+    "OaO",
+    "aO.",
+]
+
+CLOUD = [
+    "....cccc.......",
+    "..cccccccc.....",
+    ".ccccccccccccc.",
+    "cccccccccccccccc",
+    ".CCCCCCCCCCCCC.",
+]
+
+LIGHTNING = [
+    "...zz",
+    "..zz.",
+    ".zzzz",
+    "...z.",
+    "..z..",
+    ".z...",
+]
+
+SNOWFLAKE = [".x.", "xxx", ".x."]
+
+W, H = 48, 40    # canvas size in pixels
+CX, CY = 15, 18  # where the cat sits
+SCALE = 10       # 48 x 40 pixels -> 480 x 400 picture
+FRAMES = 12      # frames in the GIF
+SPEED = 200      # milliseconds per frame (higher = slower)
+
+
+def draw_frame(group, extras, f=0):
+    """Draws frame f of the animation as a small (W x H) image.
+    group: sun / cloudy / rain / snow / storm. extras: umbrella, scarf, hat, sunglasses."""
+    px = {}
+
+    def stamp(rows, ox, oy):
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c != "." and 0 <= ox + x < W and 0 <= oy + y < H:
+                    px[(ox + x, oy + y)] = c
+
+    loop = 2 * math.pi * f / FRAMES        # goes once around the circle per loop
+    drift = round(1.5 * math.sin(loop))    # clouds float left and right
+
+    # sky details
+    if group == "sun":
+        twinkle = f % 4 >= 2
+        stamp([r.replace("Y", ".") if twinkle else r for r in SUN], W - 14, 2)
+    if group == "cloudy":
+        stamp(CLOUD, W - 19 + drift, 3)
+        stamp(CLOUD, 2 - drift, 7)
+        stamp(CLOUD, 20 + drift, 1)
+    elif group in ("rain", "storm", "snow"):
+        stamp(CLOUD, W - 15 + drift, 2)
+        stamp(CLOUD, 1 - drift, 4)
+    flash = group == "storm" and f in (0, 1, 6)
+    if flash:
+        stamp(LIGHTNING, W - 9, 7)
+
+    rnd = random.Random(group)  # same "random" pattern every time
+    fall = 24                   # raindrops/snow fall through 24 pixels, then start again
+    if group in ("rain", "storm"):
+        for _ in range(28):
+            x, y = rnd.randrange(W), rnd.randrange(fall)
+            stamp(["d", "d"], x, 6 + (y + f * 2) % fall)
+    if group == "snow":
+        for _ in range(14):
+            x, y, phase = rnd.randrange(W - 3), rnd.randrange(fall), rnd.random() * 6
+            sway = round(math.sin(loop + phase))
+            stamp(SNOWFLAKE, x + sway, 6 + (y + f * 2) % fall)
+
+    # the cat
+    stamp(CAT, CX, CY)
+    if f % 6 >= 3:  # tail wag
+        for y in range(12, 16):
+            for x in range(16, 20):
+                px.pop((CX + x, CY + y), None)
+        stamp(TAIL_UP, CX + 16, CY + 11)
+    if f == 8 and "sunglasses" not in extras:  # blink
+        for ex in (4, 11):
+            stamp(["###", "OOO"], CX + ex, CY + 5)
+
+    # outfit
+    if "sunglasses" in extras:
+        stamp(SUNGLASSES, CX + 3, CY + 4)
+    if "scarf" in extras:
+        stamp(SCARF, CX + 3, CY + 9)
+    if "hat" in extras:
+        stamp(BEANIE, CX + 4, CY - 1)
+    if "umbrella" in extras:
+        stamp(UMBRELLA, CX - 1, CY - (10 if "hat" in extras else 9))
+
+    # sky gradient (lighter when lightning flashes)
+    img = Image.new("RGB", (W, H))
+    top, bottom = SKY.get(group, SKY["cloudy"])
+    if flash and f == 0:
+        top, bottom = (tuple(min(255, c + 45) for c in top), tuple(min(255, c + 45) for c in bottom))
+    bands = 7
+    for y in range(H):
+        t = min(int(y / H * bands), bands - 1) / (bands - 1)   # pixel-style banding
+        col = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
+        for x in range(W):
+            img.putpixel((x, y), col)
+
+    # rolling hills + grass with little flowers
+    back, front, dark = HILLS.get(group, HILLS["cloudy"])
+    for x in range(W):
+        far = H - 9 - round(2.5 * math.sin(x / 8 + 3) + 1.5)
+        for y in range(far, H):
+            img.putpixel((x, y), tuple(int(c * 0.85 + 255 * 0.15) for c in back))
+        hill = H - 5 - round(2 * math.sin(x / 5.5 + 1) + 1)
+        for y in range(hill, H):
+            img.putpixel((x, y), back)
+        for y in range(H - 3, H):
+            img.putpixel((x, y), dark if (x + y) % 4 == 0 else front)
+    if group != "snow":
+        for i, x in enumerate(range(1, W, 4)):
+            img.putpixel((x, H - 3 + (i % 2)), FLOWERS[i % len(FLOWERS)])
+
+    for (x, y), c in px.items():
+        img.putpixel((x, y), COLORS[c])
+    return img
+
+
+def draw_cat(group, extras):
+    """One still picture (PNG)."""
+    return draw_frame(group, extras, 0).resize((W * SCALE, H * SCALE), Image.NEAREST)
+
+
+def draw_cat_gif(group, extras):
+    """The animated GIF, returned as bytes."""
+    frames = [draw_frame(group, extras, f).resize((W * SCALE, H * SCALE), Image.NEAREST)
+              for f in range(FRAMES)]
+    return frames_to_gif(frames)
+
+
+def frames_to_gif(frames):
+    buf = io.BytesIO()
+    frames[0].save(buf, format="GIF", save_all=True, append_images=frames[1:],
+                   duration=SPEED, loop=0, disposal=2)
+    return buf.getvalue()
