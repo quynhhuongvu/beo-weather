@@ -40,12 +40,12 @@ Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key ne
 |---|---|
 | `/weather <city>` | shows the weather in any city, right now |
 | `/forecast <city>` | the next 3 days, one little Béo per day |
-| `/sethome <city>` | posts the weather in this channel every morning at 6:00 (in that city's time) |
-| `/stopmorning` | stops the morning post in this server |
-| `/mycat <cat>` | pick your own cat for `/weather` and `/forecast` |
-| `/beo info` | everything about Béo, and this server's settings |
+| `/cat <cat>` | pick your own cat for `/weather` and `/forecast` |
+| `/morning <city>` | posts the weather in this channel every morning at 6:00 (in that city's time). Admins only |
+| `/morning off` | stops the morning post in this server. Admins only |
+| `/beo help` | everything about Béo, and this server's settings |
 
-Béo is the main weather cat, but everyone can pick their own with `/mycat`, and admins can pick the cat for the morning post in `/sethome`:
+Béo is the main weather cat, but everyone can pick their own with `/cat`, and admins can pick the cat for the morning post in `/morning`:
 
 ![All the cats](examples/cats.gif)
 
@@ -78,7 +78,7 @@ docker compose logs -f      # see what she's doing
 ```
 
 `restart: unless-stopped` makes Béo start again by herself after a crash or when the computer reboots.
-The cities from `/sethome` are saved in `data/servers.json`, so they survive restarts.
+The cities from `/morning` are saved in `data/servers.json`, so they survive restarts.
 
 To update Béo later: `git pull && docker compose up -d --build`.
 
@@ -130,6 +130,6 @@ Every message also ends with a cute tip that fits the weather, like "Don't forge
 - [x] Post the cat to Discord with a webhook
 - [x] Post every morning with GitHub Actions
 - [x] Automatic checks: tests run on GitHub on every upload
-- [x] Béo bot: `/weather`, `/forecast`, `/sethome` and a live weather status
+- [x] Béo bot: `/weather`, `/forecast`, `/morning` and a live weather status
 - [x] Run the bot with Docker
-- [x] Pick your own cat with `/mycat`, and `/beo info`
+- [x] Pick your own cat with `/cat`, and `/beo help`

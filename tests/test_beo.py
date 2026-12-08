@@ -239,3 +239,18 @@ def test_beo_info_lists_the_cats():
     embed = bot.info_embed(None, {})
     cats_field = next(f for f in embed.fields if f.name.startswith("Cats you can pick"))
     assert "Tuxedo" in cats_field.value and "Béo (calico)" in cats_field.value
+
+
+def test_morning_off(tmp_path, monkeypatch):
+    monkeypatch.setattr(bot, "DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(bot, "SERVERS_FILE", str(tmp_path / "servers.json"))
+    assert not bot.stop_morning(123)  # nothing to stop yet
+    bot.save_servers({"123": {"city": "Oslo", "channel": 456, "timezone": "Europe/Oslo"}})
+    assert bot.stop_morning(123)
+    assert bot.load_servers() == {}
+
+
+def test_command_names():
+    names = sorted(c.name for c in bot.tree.get_commands())
+    assert names == ["beo", "cat", "forecast", "morning", "weather"]
+    assert [c.name for c in bot.beo_group.commands] == ["help"]

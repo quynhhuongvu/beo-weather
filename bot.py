@@ -6,10 +6,10 @@
 Commands:
     /weather <city>    Béo in that city's weather, right now
     /forecast <city>   the next 3 days, one little Béo per day
-    /sethome <city>    Béo posts the weather in this channel every morning at 6:00
-    /stopmorning       stop the morning post in this server
-    /mycat <cat>       pick your own cat for /weather and /forecast (Béo the calico is the default)
-    /beo info          everything about Béo, and the settings for this server
+    /morning <city>    Béo posts the weather in this channel every morning at 6:00 (admins)
+    /morning off       stop the morning post in this server (admins)
+    /cat <cat>         pick your own cat for /weather and /forecast (Béo the calico is the default)
+    /beo help          everything about Béo, and the settings for this server
 
 Béo's status (under her name in the member list) follows the weather in HOME_CITY.
 """
@@ -133,7 +133,7 @@ def save_servers(servers):
 
 
 def my_cat(user_id):
-    """The cat someone picked with /mycat, as {"coat": ...} (empty = Béo)."""
+    """The cat someone picked with /cat, as {"coat": ...} (empty = Béo)."""
     return load_json(USERS_FILE).get(str(user_id), {})
 
 
@@ -150,12 +150,27 @@ def morning_due(server, now):
     return local.hour == MORNING_HOUR and server.get("last_post") != local.date().isoformat()
 
 
-@tree.command(name="sethome", description="Béo posts the weather for this city here every morning")
-@app_commands.describe(city="Your home city, for example: Hasselt", cat="Which cat posts here (Béo by default)")
+def stop_morning(guild_id):
+    """Removes a server's morning post. Returns False if there wasn't one."""
+    servers = load_servers()
+    if servers.pop(str(guild_id), None) is None:
+        return False
+    save_servers(servers)
+    return True
+
+
+@tree.command(name="morning", description="Béo posts the weather here every morning (type off to stop)")
+@app_commands.describe(city="Your home city, for example: Hasselt. Or off to stop", cat="Which cat posts here (Béo by default)")
 @app_commands.choices(cat=CAT_CHOICES)
 @app_commands.default_permissions(manage_guild=True)  # only server admins see this command
 @app_commands.guild_only()
-async def sethome_command(interaction: discord.Interaction, city: str, cat: str = "calico"):
+async def morning_command(interaction: discord.Interaction, city: str, cat: str = "calico"):
+    if city.strip().lower() in ("off", "stop"):
+        if stop_morning(interaction.guild_id):
+            await interaction.response.send_message("😿 Okay, no more morning posts here. Use /morning <city> to bring Béo back!")
+        else:
+            await interaction.response.send_message("Béo wasn't posting here in the morning anyway 🐾")
+        return
     await interaction.response.defer(thinking=True)
     try:
         w, _, embed, gif = await asyncio.to_thread(weather_message, city, {"coat": cat})
@@ -179,18 +194,6 @@ async def sethome_command(interaction: discord.Interaction, city: str, cat: str 
         embed=embed, file=discord.File(io.BytesIO(gif), "cat.gif"))
 
 
-@tree.command(name="stopmorning", description="Stop Béo's morning post in this server")
-@app_commands.default_permissions(manage_guild=True)
-@app_commands.guild_only()
-async def stopmorning_command(interaction: discord.Interaction):
-    servers = load_servers()
-    if servers.pop(str(interaction.guild_id), None) is None:
-        await interaction.response.send_message("Béo wasn't posting here in the morning anyway 🐾")
-        return
-    save_servers(servers)
-    await interaction.response.send_message("😿 Okay, no more morning posts here. Use /sethome to bring Béo back!")
-
-
 @tasks.loop(minutes=1)
 async def morning_posts():
     servers = load_servers()
@@ -211,10 +214,10 @@ async def morning_posts():
 
 # ---------- pick your own cat ----------
 
-@tree.command(name="mycat", description="Pick your own cat for /weather and /forecast")
+@tree.command(name="cat", description="Pick your own cat for /weather and /forecast")
 @app_commands.describe(cat="Which cat?")
 @app_commands.choices(cat=CAT_CHOICES)
-async def mycat_command(interaction: discord.Interaction, cat: str):
+async def cat_command(interaction: discord.Interaction, cat: str):
     set_my_cat(interaction.user.id, cat)
     gif = await asyncio.to_thread(draw_cat_gif, "sun", [], cat)
     name = "Béo" if cat == "calico" else f"your {cat} cat"
@@ -223,10 +226,9 @@ async def mycat_command(interaction: discord.Interaction, cat: str):
         file=discord.File(io.BytesIO(gif), "cat.gif"), ephemeral=True)
 
 
-# ---------- /beo info ----------
+# ---------- /beo help ----------
 
 beo_group = app_commands.Group(name="beo", description="About Béo")
-
 
 def info_embed(server, cat):
     embed = discord.Embed(
@@ -239,17 +241,17 @@ def info_embed(server, cat):
     embed.add_field(name="Commands", inline=False, value=(
         "`/weather <city>` the weather anywhere, right now\n"
         "`/forecast <city>` the next 3 days\n"
-        "`/mycat` pick your own cat\n"
-        "`/sethome <city>` a morning post in this channel (admins)\n"
-        "`/stopmorning` stop the morning post (admins)\n"
-        "`/beo info` this page"))
+        "`/cat` pick your own cat\n"
+        "`/morning <city>` a morning post in this channel (admins)\n"
+        "`/morning off` stop the morning post (admins)\n"
+        "`/beo help` this page"))
     cats = ", ".join("Béo (calico)" if c == "calico" else c.capitalize() for c in COATS)
-    embed.add_field(name=f"Cats you can pick with /mycat ({len(COATS)})", inline=False, value=(
+    embed.add_field(name=f"Cats you can pick with /cat ({len(COATS)})", inline=False, value=(
         cats))
     if server:
         home = f"**{server['city']}**, every day at {MORNING_HOUR}:00 in <#{server['channel']}>"
     else:
-        home = "Not set yet. An admin can use `/sethome <city>`."
+        home = "Not set yet. An admin can use `/morning <city>`."
     embed.add_field(name="Morning post here", value=home, inline=False)
     coat = cat.get("coat", "calico")
     embed.add_field(name="Your cat", value="Béo (calico)" if coat == "calico" else coat.capitalize(), inline=True)
@@ -259,8 +261,8 @@ def info_embed(server, cat):
     return embed
 
 
-@beo_group.command(name="info", description="Everything about Béo")
-async def info_command(interaction: discord.Interaction):
+@beo_group.command(name="help", description="Everything about Béo")
+async def help_command(interaction: discord.Interaction):
     server = load_servers().get(str(interaction.guild_id)) if interaction.guild_id else None
     await interaction.response.send_message(embed=info_embed(server, my_cat(interaction.user.id)))
 
