@@ -1,0 +1,9 @@
+.git
+.github
+.env
+data
+tests
+examples
+__pycache__
+*.gif
+settings.json
