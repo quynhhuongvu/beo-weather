@@ -7,7 +7,7 @@ from PIL import Image
 from cat_art import FRAMES, SCALE, W, H, draw_frame, frames_to_gif
 
 CASES = {
-    "sunny": ("sun", ["sunglasses"]),
+    "sunny": ("sun", ["nonla"]),
     "cloudy": ("cloudy", []),
     "rain": ("rain", ["umbrella"]),
     "snow": ("snow", ["umbrella", "scarf", "hat"]),

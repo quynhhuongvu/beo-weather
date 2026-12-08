@@ -31,6 +31,9 @@ COLORS = {
     "u": (255, 175, 205),   # umbrella
     "U": (255, 120, 170),   # umbrella stripe
     "k": (120, 80, 60),     # handle
+    "N": (240, 210, 140),   # non la (straw)
+    "M": (205, 165, 100),   # non la stripes
+    "L": (150, 105, 65),    # non la rim
     # sky
     "y": (255, 215, 70),    # sun
     "Y": (255, 240, 150),   # sun rays
@@ -52,14 +55,6 @@ SKY = {  # (top color, bottom color)
     "storm": ((40, 35, 85), (120, 70, 140)),
 }
 
-HILLS = {  # (back hill, front grass, grass dark)
-    "sun": ((150, 215, 130), (100, 195, 110), (80, 170, 95)),
-    "cloudy": ((140, 200, 150), (95, 180, 120), (75, 155, 105)),
-    "rain": ((100, 160, 140), (75, 145, 115), (60, 125, 100)),
-    "snow": ((235, 240, 255), (255, 255, 255), (215, 225, 245)),
-    "storm": ((80, 110, 120), (60, 100, 95), (45, 80, 80)),
-}
-FLOWERS = [(255, 120, 170), (255, 225, 90), (255, 255, 255), (180, 140, 255)]
 
 CAT = [
     "...OO........OO.....",
@@ -117,8 +112,22 @@ UMBRELLA = [
     ".UUUuuuuUUUUuuuuUUU.",
     "UUUUuuuuUUUUuuuuUUUU",
     "u.Uu.uu.UU.U.uu.uU.u",
-    "..........k.........",
-    "..........k.........",
+]
+
+NON_LA = [  # Vietnamese conical hat
+    ".........NN.........",
+    ".......NNMMNN.......",
+    ".....NNNNMMNNNN.....",
+    "...NNMNNNMMNNNMNN...",
+    ".NNNMNNNNMMNNNNMNNN.",
+    "LLLLLLLLLLLLLLLLLLLL",
+]
+
+PAW = [  # front paw that holds the umbrella
+    ".OO.",
+    "O#gO",
+    "OggO",
+    ".OO.",
 ]
 
 SUN = [
@@ -163,6 +172,7 @@ SNOWFLAKE = [".x.", "xxx", ".x."]
 
 W, H = 48, 40    # canvas size in pixels
 CX, CY = 15, 18  # where the cat sits
+UX = CX - 1      # where the umbrella is (centered above her head)
 SCALE = 10       # 48 x 40 pixels -> 480 x 400 picture
 FRAMES = 12      # frames in the GIF
 SPEED = 350      # milliseconds per frame (higher = slower)
@@ -212,6 +222,13 @@ def draw_frame(group, extras, f=0):
     if flash:
         stamp(LIGHTNING, W - 9, 7)
 
+    # umbrella stick, drawn before the cat so it goes behind her head and shoulder
+    if "umbrella" in extras:
+        top = CY - (10 if "hat" in extras else 9) + 7
+        (x0, y0), (x1, y1) = (UX + 10, top), (CX + 1, CY + 12)
+        for i in range(y1 - y0 + 1):
+            stamp(["k"], round(x0 + (x1 - x0) * i / (y1 - y0)), y0 + i)
+
     # the cat
     stamp(CAT, CX, CY)
     if f % 6 >= 3:  # tail wag
@@ -230,8 +247,11 @@ def draw_frame(group, extras, f=0):
         stamp(SCARF, CX + 3, CY + 9)
     if "hat" in extras:
         stamp(BEANIE, CX + 4, CY - 1)
+    if "nonla" in extras:
+        stamp(NON_LA, CX - 1, CY - 2)
     if "umbrella" in extras:
-        stamp(UMBRELLA, CX - 1, CY - (10 if "hat" in extras else 9))
+        stamp(UMBRELLA, UX, CY - (10 if "hat" in extras else 9))
+        stamp(PAW, CX, CY + 11)  # her paw holding the stick
 
     # sky gradient (lighter when lightning flashes)
     img = Image.new("RGB", (W, H))
@@ -245,24 +265,38 @@ def draw_frame(group, extras, f=0):
         for x in range(W):
             img.putpixel((x, y), col)
 
-    # rolling hills + grass with little flowers
-    back, front, dark = HILLS.get(group, HILLS["cloudy"])
-    for x in range(W):
-        far = H - 9 - round(2.5 * math.sin(x / 8 + 3) + 1.5)
-        for y in range(far, H):
-            img.putpixel((x, y), tuple(int(c * 0.85 + 255 * 0.15) for c in back))
-        hill = H - 5 - round(2 * math.sin(x / 5.5 + 1) + 1)
-        for y in range(hill, H):
-            img.putpixel((x, y), back)
-        for y in range(H - 3, H):
-            img.putpixel((x, y), dark if (x + y) % 4 == 0 else front)
-    if group != "snow":
-        for i, x in enumerate(range(1, W, 4)):
-            img.putpixel((x, H - 3 + (i % 2)), FLOWERS[i % len(FLOWERS)])
+    draw_ground(img, group)
 
     for (x, y), c in px.items():
         img.putpixel((x, y), COLORS[c])
     return img
+
+
+TERRACES = [(150, 215, 110), (120, 200, 100), (95, 180, 90), (165, 225, 120)]
+DIM = {"sun": 0, "cloudy": .15, "rain": .3, "snow": .1, "storm": .5}  # darker on grey days
+
+
+def mix(c, d, t):
+    return tuple(int(a + (b - a) * t) for a, b in zip(c, d))
+
+
+def draw_ground(img, group):
+    """Rice terraces, like in Sapa: curved green steps with water shining on each edge."""
+    for x in range(W):
+        for step in range(7):  # from far away (top) to close by (bottom)
+            top = H - 22 + step * 3 + round(1.5 * math.sin(x / 7 + step * 0.8))
+            col = (240, 245, 255) if group == "snow" else TERRACES[step % 4]
+            col = mix(col, (40, 35, 70), DIM.get(group, 0))
+            for y in range(max(0, top), H):
+                img.putpixel((x, y), col)
+            if 0 <= top < H:
+                img.putpixel((x, top), mix(col, (170, 210, 235), .55))
+    if group != "snow":
+        plant = mix((70, 150, 70), (40, 35, 70), DIM.get(group, 0))
+        for i, x in enumerate(range(3, W, 6)):  # little rice plants
+            y = H - 3 + (i % 2)
+            img.putpixel((x, y), plant)
+            img.putpixel((x, y - 1), plant)
 
 
 def draw_cat(group, extras):

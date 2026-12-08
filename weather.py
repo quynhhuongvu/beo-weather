@@ -2,7 +2,7 @@
 
 Uses Open-Meteo (https://open-meteo.com): free, and no API key needed.
 
-    python weather.py Paris
+    python weather.py Oslo
 """
 
 import sys
@@ -100,8 +100,8 @@ def pick_outfit(w):
         extras.append("scarf")
     if w["temp"] <= 0 or w["group"] == "snow":
         extras.append("hat")
-    if w["group"] == "sun" and w["temp"] >= 20 and "umbrella" not in extras:
-        extras.append("sunglasses")
+    if w["group"] == "sun" and "hat" not in extras:
+        extras.append("nonla")  # Vietnamese conical hat for sunny days
     return extras
 
 

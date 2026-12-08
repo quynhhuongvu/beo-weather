@@ -1,7 +1,7 @@
 """Posts Béo, the weather cat, to a Discord channel through a webhook.
 
     export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
-    python post_to_discord.py Paris
+    python post_to_discord.py Oslo
 
 Without a city, it uses your home city. The first time, it asks where you live
 and remembers it in settings.json. Change it any time with:
