@@ -51,18 +51,36 @@ def set_home(city):
     return city.strip()
 
 
+def dress_up(w, today):
+    """Today's outfit and the extra lines for the message: (extras, lines)."""
+    extras = pick_outfit(w)
+    lines = [f"*{tip(w, extras, today)}*"]
+    special_extras, greeting = special_day(today)
+    extras += special_extras
+    if greeting:
+        lines.insert(0, greeting)
+    return extras, lines
+
+
+def notification(w):
+    """The short line your phone notification shows."""
+    return f"{w['emoji']} {w['temp']}°C in {w['city']} · {w['description']}"
+
+
+def make_embed(w, extra_lines=()):
+    return {
+        "description": "\n\n".join([summary(w), *extra_lines]),
+        "color": COLORS.get(w["group"], 0x96A5E1),
+        "image": {"url": "attachment://cat.gif"},
+        "footer": {"text": "Weather data by Open-Meteo.com"},
+    }
+
+
 def post(webhook_url, w, gif, extra_lines=()):
-    description = "\n\n".join([summary(w), *extra_lines])
     payload = {
         "username": "Béo",
-        # the short line your phone notification shows
-        "content": f"{w['emoji']} {w['temp']}°C in {w['city']} · {w['description']}",
-        "embeds": [{
-            "description": description,
-            "color": COLORS.get(w["group"], 0x96A5E1),
-            "image": {"url": "attachment://cat.gif"},
-            "footer": {"text": "Weather data by Open-Meteo.com"},
-        }],
+        "content": notification(w),
+        "embeds": [make_embed(w, extra_lines)],
     }
     r = requests.post(
         webhook_url,
@@ -85,13 +103,7 @@ def main():
         w = get_weather(city)
     except CityNotFound as e:
         sys.exit(e)
-    today = datetime.date.today()
-    extras = pick_outfit(w)
-    lines = [f"*{tip(w, extras, today)}*"]
-    special_extras, greeting = special_day(today)
-    extras += special_extras
-    if greeting:
-        lines.insert(0, greeting)
+    extras, lines = dress_up(w, datetime.date.today())
     gif = draw_cat_gif(w["group"], extras)
     post(webhook_url, w, gif, lines)
     print(f"posted the cat for {w['city']} to Discord")

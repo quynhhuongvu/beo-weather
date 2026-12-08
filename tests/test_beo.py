@@ -151,3 +151,91 @@ def test_discord_message():
     assert payload["content"] == "☁️ 7°C in Oslo · rain"  # what the phone notification shows
     assert "Take an umbrella!" in payload["embeds"][0]["description"]
     assert kwargs["files"]["files[0]"][0] == "cat.gif"
+
+
+# ---------- the bot ----------
+
+import bot  # noqa: E402
+
+
+def test_forecast_reads_three_days():
+    city = fake_response({"results": [{"name": "Oslo", "country": "Norway",
+                                       "latitude": 59.9, "longitude": 10.7}]})
+    forecast = fake_response({"daily": {
+        "time": ["2027-05-03", "2027-05-04", "2027-05-05"],
+        "weather_code": [0, 63, 71],
+        "temperature_2m_max": [20, 12, 1],
+        "temperature_2m_min": [10, 6, -5],
+        "precipitation_probability_max": [0, 80, 60],
+    }})
+    with mock.patch("weather.requests.get", side_effect=[city, forecast]):
+        days = weather.get_forecast("oslo")
+    assert [d["group"] for d in days] == ["sun", "rain", "snow"]
+    assert days[1]["high"] == 12 and days[1]["low"] == 6
+    assert "umbrella" in weather.pick_outfit(days[1])
+
+
+def test_forecast_picture_is_a_gif():
+    gif = bot.draw_forecast_gif([("sun", ["nonla"]), ("rain", ["umbrella"]), ("snow", ["hat"])])
+    assert gif[:6] == b"GIF89a"
+
+
+def test_morning_post_at_six_in_the_city():
+    server = {"timezone": "Europe/Brussels"}
+    utc = datetime.timezone.utc
+    assert bot.morning_due(server, datetime.datetime(2027, 1, 5, 5, 0, tzinfo=utc))  # 6:00 in winter
+    assert bot.morning_due(server, datetime.datetime(2027, 7, 5, 4, 0, tzinfo=utc))  # 6:00 in summer
+    assert not bot.morning_due(server, datetime.datetime(2027, 1, 5, 4, 59, tzinfo=utc))
+
+
+def test_morning_post_only_once_a_day():
+    server = {"timezone": "Europe/Brussels", "last_post": "2027-01-05"}
+    assert not bot.morning_due(server, datetime.datetime(2027, 1, 5, 5, 30, tzinfo=datetime.timezone.utc))
+
+
+def test_sethome_is_remembered(tmp_path, monkeypatch):
+    monkeypatch.setattr(bot, "DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(bot, "SERVERS_FILE", str(tmp_path / "servers.json"))
+    assert bot.load_servers() == {}
+    bot.save_servers({"123": {"city": "Oslo", "channel": 456, "timezone": "Europe/Oslo"}})
+    assert bot.load_servers()["123"]["city"] == "Oslo"
+
+
+def test_status():
+    assert bot.status_text(make_weather("rain", temp=7)) == "☔ hiding from the rain in Oslo · 7°C"
+
+
+# ---------- pick your own cat ----------
+
+from cat_art import COATS  # noqa: E402
+
+
+@pytest.mark.parametrize("coat", list(COATS))
+def test_every_cat_can_be_drawn(coat):
+    assert draw_cat_gif("rain", ["umbrella", "scarf"], coat)[:6] == b"GIF89a"
+
+
+def test_cats_look_different():
+    from cat_art import draw_cat
+    assert draw_cat("sun", [], "black").tobytes() != draw_cat("sun", [], "white").tobytes()
+
+
+def test_mycat_is_remembered(tmp_path, monkeypatch):
+    monkeypatch.setattr(bot, "DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(bot, "USERS_FILE", str(tmp_path / "users.json"))
+    assert bot.my_cat(42) == {}  # nobody picked yet: Béo
+    bot.set_my_cat(42, "tuxedo")
+    assert bot.my_cat(42) == {"coat": "tuxedo"}
+
+
+def test_beo_info():
+    embed = bot.info_embed({"city": "Hasselt", "channel": 1}, {"coat": "siamese"})
+    fields = {f.name: f.value for f in embed.fields}
+    assert "Hasselt" in fields["Morning post here"]
+    assert fields["Your cat"] == "Siamese"
+
+
+def test_beo_info_lists_the_cats():
+    embed = bot.info_embed(None, {})
+    cats_field = next(f for f in embed.fields if f.name.startswith("Cats you can pick"))
+    assert "Tuxedo" in cats_field.value and "Béo (calico)" in cats_field.value

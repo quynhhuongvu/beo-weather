@@ -1,0 +1,7 @@
+services:
+  beo:
+    build: .
+    env_file: .env             # DISCORD_TOKEN and HOME_CITY
+    volumes:
+      - ./data:/app/data       # keeps the /sethome cities when Béo restarts
+    restart: unless-stopped    # starts again by itself after a crash or a reboot

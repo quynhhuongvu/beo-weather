@@ -4,7 +4,7 @@ import os
 
 from PIL import Image
 
-from cat_art import FRAMES, SCALE, W, H, draw_frame, frames_to_gif
+from cat_art import COATS, FRAMES, SCALE, W, H, draw_frame, frames_to_gif
 
 CASES = {
     "sunny": ("sun", ["nonla"]),
@@ -28,6 +28,21 @@ for f in range(FRAMES):
         sheet.paste(img, ((i % 3) * (w + gap), (i // 3) * (h + gap)))
     sheet_frames.append(sheet)
 
-with open("examples/all-cats.gif", "wb") as fh:
+with open("examples/beo.gif", "wb") as fh:
     fh.write(frames_to_gif(sheet_frames))
-print("saved examples/all-cats.gif")
+print("saved examples/beo.gif")
+
+# every cat people can pick with /mycat, in one picture
+cats = list(COATS)
+cols = 4
+cat_frames = []
+for f in range(FRAMES):
+    sheet = Image.new("RGB", (w * cols + gap * (cols - 1), (h + gap) * ((len(cats) + cols - 1) // cols) - gap), (255, 255, 255))
+    for i, coat in enumerate(cats):
+        img = draw_frame("sun", [], f, coat).resize((w, h), Image.NEAREST)
+        sheet.paste(img, ((i % cols) * (w + gap), (i // cols) * (h + gap)))
+    cat_frames.append(sheet)
+
+with open("examples/cats.gif", "wb") as fh:
+    fh.write(frames_to_gif(cat_frames))
+print("saved examples/cats.gif")

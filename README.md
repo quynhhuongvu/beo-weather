@@ -4,6 +4,11 @@
 
 Béo is a little animated pixel calico cat (the name is Vietnamese for "chubby") who dresses up for today's weather and posts herself to Discord every morning.
 
+There are two ways to run her:
+
+- **Béo bot** (Docker, on your own computer): slash commands like `/weather Oslo`, a morning post for every server, and a status that follows the weather.
+- **Béo webhook** (GitHub Actions, no server needed): one morning post in one channel.
+
 ![All outfits](examples/beo.gif)
 
 ## Outfits
@@ -29,7 +34,53 @@ python weather.py Oslo         # real weather for Oslo, saves cat.gif
 
 Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key needed.
 
-## Post it to Discord
+## Béo bot 🤖
+
+| Command | What Béo does |
+|---|---|
+| `/weather <city>` | shows the weather in any city, right now |
+| `/forecast <city>` | the next 3 days, one little Béo per day |
+| `/sethome <city>` | posts the weather in this channel every morning at 6:00 (in that city's time) |
+| `/stopmorning` | stops the morning post in this server |
+| `/mycat <cat>` | pick your own cat for `/weather` and `/forecast` |
+| `/beo info` | everything about Béo, and this server's settings |
+
+Béo is the main weather cat, but everyone can pick their own with `/mycat`, and admins can pick the cat for the morning post in `/sethome`:
+
+![All the cats](examples/cats.gif)
+
+Her status under her name follows the weather in your home city, like `☔ hiding from the rain in Hasselt · 7°C`.
+Every server can pick its own home city, so friends anywhere in the world can invite her.
+
+### Make the bot in Discord
+
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) → **New Application** → name it Béo.
+2. Under **Bot**, press **Reset Token** and copy the token. Keep it secret!
+3. Under **OAuth2 → URL Generator**, tick `bot` and `applications.commands`, then under bot permissions tick **Send Messages**, **Embed Links** and **Attach Files**. Open the URL at the bottom to invite Béo to your server.
+
+### Run it with Docker
+
+```bash
+git clone https://github.com/quynhhuongvu/beo-weather.git
+cd beo-weather
+cp .env.example .env        # then put your token in .env
+docker compose up -d        # Béo is online!
+docker compose logs -f      # see what she's doing
+```
+
+`restart: unless-stopped` makes Béo start again by herself after a crash or when the computer reboots.
+The cities from `/sethome` are saved in `data/servers.json`, so they survive restarts.
+
+To update Béo later: `git pull && docker compose up -d --build`.
+
+Without Docker: `pip install -r requirements.txt`, then `DISCORD_TOKEN=... python bot.py`.
+
+## Béo webhook 🪝 (no server needed)
+
+If you can't run the bot, Béo can still post every morning through a webhook and GitHub Actions.
+If you use the bot, turn this off in **Actions → Daily weather cat → ⋯ → Disable workflow**, so you don't get two morning posts.
+
+### Post it to Discord
 
 1. In Discord, open your channel's settings → **Integrations** → **Webhooks** → **New Webhook**, and copy the webhook URL.
 2. Run:
@@ -47,7 +98,7 @@ Works for any city in the world.
 
 Keep the webhook URL secret: anyone who has it can post in your channel.
 
-## Every morning, automatically
+### Every morning, automatically
 
 A GitHub Actions workflow (`.github/workflows/daily-cat.yml`) posts Béo every day at 6:00 Belgian time, in summer and winter. No server needed. The message starts with a short line like `🌧️ 3°C in Hasselt · rain`, so your phone notification already tells you the temperature.
 
@@ -70,4 +121,6 @@ Every message also ends with a cute tip that fits the weather, like "Don't forge
 - [x] Post the cat to Discord with a webhook
 - [x] Post every morning with GitHub Actions
 - [x] Automatic checks: tests run on GitHub on every upload
-- [ ] `/weather <city>` command: a bot on a cloud server, in Docker
+- [x] Béo bot: `/weather`, `/forecast`, `/sethome` and a live weather status
+- [x] Run the bot with Docker
+- [x] Pick your own cat with `/mycat`, and `/beo info`

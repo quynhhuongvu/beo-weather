@@ -20,6 +20,8 @@ COLORS = {
     "w": (255, 255, 255),   # shine
     "b": (255, 130, 165),   # blush
     "p": (255, 110, 150),   # nose
+    "q": (95, 95, 110),     # dark marks (tabby stripes, spots), set per coat
+    "s": (252, 248, 242),   # light marks (tuxedo chest), set per coat
     # outfits
     "o": (255, 105, 170),   # sunglasses frame
     "S": (70, 30, 90),      # sunglasses lens
@@ -91,6 +93,160 @@ CAT = [
     "..O###gg##gg###OO...",
     "...OOOOOOOOOOOO.....",
 ]
+
+# ---------- other cats people can pick (Béo, the calico, is the default) ----------
+
+# CAT without the calico patches, for the cats that have one main color.
+# a and n stay only in the tail, so a coat can color the tail on its own.
+SOLID_CAT = ["".join("#" if c in "an" and x <= 14 else c for x, c in enumerate(row)) for row in CAT]
+
+
+def marks(*rows):
+    """A markings layer on top of the cat: q = dark marks, s = light marks, . = nothing."""
+    return list(rows)
+
+
+TABBY_MARKS = marks(
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    ".......q..q.........",
+    "........qq..........",
+    "....................",
+    "....................",
+    "...q..........q.....",
+    "....q........q......",
+    "....................",
+    "....q.........q.....",
+    "...qq.......qq......",
+    "....................",
+    "...qq.......qq......",
+    "....................",
+    "...qq........q......",
+)
+SIAMESE_MARKS = marks(
+    "....................",
+    "....q........q......",
+    "....q........q......",
+    "....q........q......",
+    "....................",
+    "....................",
+    "......qqqqqq........",
+    "......qq..qq........",
+    ".......qqqq.........",
+    "........qq..........",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "......qq..qq........",
+)
+TUXEDO_MARKS = marks(
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "......ss..ss........",
+    "......ssssss........",
+    ".......ssss.........",
+    ".......ssss.........",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "......ss..ss........",
+)
+COW_MARKS = marks(
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    ".........qqqq.......",
+    "..........q.........",
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "....qq..............",
+    "...qqq..............",
+    "...qq...............",
+    "............qq......",
+    "...........qqq......",
+    "...........qq.......",
+    "....q...............",
+)
+TORTIE_MARKS = marks(
+    "....................",
+    "....q...............",
+    "....q...............",
+    "......q.............",
+    ".....q.....qq.......",
+    ".......q............",
+    "..........q.........",
+    "......q.............",
+    "...q.....qq...q.....",
+    "......q.......q.....",
+    "....qq....q.........",
+    "............qq......",
+    "...q.........q......",
+    "....q....q..qq......",
+    ".....q.....q........",
+    "...q.........qq.....",
+    ".......q..q.........",
+    "....q.......q.......",
+)
+
+EYES = {
+    "blue": {"e": (80, 170, 255), "f": (80, 170, 255)},
+    "green": {"e": (110, 200, 110), "f": (110, 200, 110)},
+    "amber": {"e": (255, 185, 50), "f": (255, 185, 50)},
+    "odd": {"e": (80, 170, 255), "f": (255, 185, 50)},  # one of each, like Béo
+}
+
+# name -> (sprite, markings, colors, eyes)
+COATS = {
+    "calico": (CAT, None, {}, "odd"),
+    "white": (SOLID_CAT, None, {"a": (236, 226, 214), "n": (236, 226, 214)}, "blue"),
+    "grey": (SOLID_CAT, None, {"#": (170, 172, 185), "g": (205, 207, 218), "a": (170, 172, 185),
+                               "n": (170, 172, 185), "O": (60, 60, 72)}, "green"),
+    "black": (SOLID_CAT, None, {"#": (55, 50, 62), "g": (75, 70, 85), "a": (55, 50, 62), "n": (55, 50, 62),
+                                "O": (25, 22, 30), "i": (200, 120, 150)}, "amber"),
+    "ginger": (SOLID_CAT, None, {"#": (245, 165, 85), "g": (255, 220, 170), "a": (245, 165, 85),
+                                 "n": (245, 165, 85), "O": (110, 60, 35)}, "green"),
+    "cream": (SOLID_CAT, None, {"#": (250, 232, 200), "g": (255, 245, 225), "a": (250, 232, 200),
+                                "n": (250, 232, 200)}, "amber"),
+    "brown": (SOLID_CAT, None, {"#": (165, 120, 90), "g": (215, 180, 150), "a": (165, 120, 90),
+                                "n": (165, 120, 90), "O": (70, 45, 35)}, "green"),
+    "russian blue": (SOLID_CAT, None, {"#": (140, 155, 180), "g": (170, 182, 204), "a": (140, 155, 180),
+                                       "n": (140, 155, 180), "O": (50, 55, 75)}, "green"),
+    "grey tabby": (SOLID_CAT, TABBY_MARKS, {"#": (180, 182, 192), "g": (225, 226, 232), "a": (95, 95, 110),
+                                            "n": (180, 182, 192), "q": (95, 95, 110), "O": (55, 55, 68)}, "green"),
+    "orange tabby": (SOLID_CAT, TABBY_MARKS, {"#": (248, 175, 95), "g": (255, 225, 180), "a": (210, 110, 40),
+                                              "n": (248, 175, 95), "q": (210, 110, 40), "O": (110, 60, 35)}, "amber"),
+    "siamese": (SOLID_CAT, SIAMESE_MARKS, {"#": (245, 232, 210), "g": (250, 242, 228), "a": (110, 80, 65),
+                                           "n": (110, 80, 65), "q": (110, 80, 65)}, "blue"),
+    "tuxedo": (SOLID_CAT, TUXEDO_MARKS, {"#": (50, 46, 58), "g": (252, 248, 242), "a": (50, 46, 58),
+                                         "n": (50, 46, 58), "s": (252, 248, 242), "O": (25, 22, 30)}, "green"),
+    "cow": (SOLID_CAT, COW_MARKS, {"a": (252, 248, 242), "n": (50, 46, 58), "q": (50, 46, 58)}, "amber"),
+    "tortie": (SOLID_CAT, TORTIE_MARKS, {"#": (60, 45, 45), "g": (85, 65, 60), "a": (225, 125, 50),
+                                         "n": (60, 45, 45), "q": (225, 125, 50), "O": (30, 22, 25)}, "amber"),
+    "pink": (SOLID_CAT, None, {"#": (255, 200, 220), "g": (255, 225, 238), "a": (255, 200, 220),
+                               "n": (255, 200, 220), "O": (150, 70, 110), "b": (255, 140, 180)}, "blue"),
+    "lavender": (SOLID_CAT, None, {"#": (215, 195, 250), "g": (235, 222, 255), "a": (215, 195, 250),
+                                   "n": (215, 195, 250), "O": (95, 70, 140)}, "odd"),
+}
+
 
 SUNGLASSES = [
     "oooooooooooo",
@@ -281,10 +437,13 @@ FRAMES = 12      # frames in the GIF
 SPEED = 350      # milliseconds per frame (higher = slower)
 
 
-def draw_frame(group, extras, f=0):
+def draw_frame(group, extras, f=0, coat="calico", eyes=None):
     """Draws frame f of the animation as a small (W x H) image.
     group: sun / cloudy / rain / snow / storm.
-    extras: umbrella, scarf, hat, nonla, and for special days santa, tet."""
+    extras: umbrella, scarf, hat, nonla, and for special days santa, tet.
+    coat: which cat (see COATS), eyes: blue / green / amber / odd (None = the coat's own)."""
+    sprite, markings, coat_colors, coat_eyes = COATS.get(coat, COATS["calico"])
+    palette = {**COLORS, **coat_colors, **EYES.get(eyes or coat_eyes, EYES["odd"])}
     if {"santa", "elf", "reindeer", "witch", "bunny", "crown"} & set(extras):  # a special hat replaces the normal one
         extras = [e for e in extras if e not in ("hat", "nonla")] + ["hat_special"]
     px = {}
@@ -389,7 +548,9 @@ def draw_frame(group, extras, f=0):
             stamp(["k"], round(x0 + (x1 - x0) * i / (y1 - y0)), y0 + i)
 
     # the cat
-    stamp(CAT, CX, CY)
+    stamp(sprite, CX, CY)
+    if markings:
+        stamp(markings, CX, CY)
     if f % 6 >= 3:  # tail wag
         for y in range(12, 16):
             for x in range(16, 20):
@@ -397,7 +558,7 @@ def draw_frame(group, extras, f=0):
         stamp(TAIL_UP, CX + 16, CY + 11)
     if f == 8 and "sunglasses" not in extras:  # blink
         for ex in (4, 11):
-            stamp(["###", "OOO"], CX + ex, CY + 5)
+            stamp(["###", "OOO"] if coat != "siamese" else ["qqq", "OOO"], CX + ex, CY + 5)
 
     # outfit
     if "sunglasses" in extras:
@@ -440,7 +601,7 @@ def draw_frame(group, extras, f=0):
     draw_ground(img, group)
 
     for (x, y), c in px.items():
-        img.putpixel((x, y), COLORS[c])
+        img.putpixel((x, y), palette[c])
     return img
 
 
@@ -471,15 +632,29 @@ def draw_ground(img, group):
             img.putpixel((x, y - 1), plant)
 
 
-def draw_cat(group, extras):
+def draw_cat(group, extras, coat="calico", eyes=None):
     """One still picture (PNG)."""
-    return draw_frame(group, extras, 0).resize((W * SCALE, H * SCALE), Image.NEAREST)
+    return draw_frame(group, extras, 0, coat, eyes).resize((W * SCALE, H * SCALE), Image.NEAREST)
 
 
-def draw_cat_gif(group, extras):
+def draw_cat_gif(group, extras, coat="calico", eyes=None):
     """The animated GIF, returned as bytes."""
-    frames = [draw_frame(group, extras, f).resize((W * SCALE, H * SCALE), Image.NEAREST)
+    frames = [draw_frame(group, extras, f, coat, eyes).resize((W * SCALE, H * SCALE), Image.NEAREST)
               for f in range(FRAMES)]
+    return frames_to_gif(frames)
+
+
+def draw_forecast_gif(days, coat="calico", eyes=None):
+    """Several cats side by side, one per day. days is a list of (group, extras)."""
+    scale, gap = SCALE // 2, 6
+    w, h = W * scale, H * scale
+    frames = []
+    for f in range(FRAMES):
+        sheet = Image.new("RGB", (w * len(days) + gap * (len(days) - 1), h), (255, 255, 255))
+        for i, (group, extras) in enumerate(days):
+            img = draw_frame(group, extras, f, coat, eyes).resize((w, h), Image.NEAREST)
+            sheet.paste(img, (i * (w + gap), 0))
+        frames.append(sheet)
     return frames_to_gif(frames)
 
 

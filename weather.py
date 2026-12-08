@@ -88,7 +88,39 @@ def get_weather(city):
         "group": group,
         "description": description,
         "emoji": emoji,
+        "timezone": data.get("timezone", "UTC"),
     }
+
+
+def get_forecast(city, days=3):
+    """The next few days: a list of dicts like get_weather's, one per day."""
+    name, country, lat, lon = find_city(city)
+    r = requests.get(FORECAST_URL, params={
+        "latitude": lat,
+        "longitude": lon,
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+        "timezone": "auto",
+        "forecast_days": days,
+    }, timeout=10)
+    r.raise_for_status()
+    daily = r.json()["daily"]
+    forecast = []
+    for i, day in enumerate(daily["time"]):
+        group, description, emoji = WEATHER_CODES.get(daily["weather_code"][i], ("cloudy", "unknown", "🌡️"))
+        high, low = round(daily["temperature_2m_max"][i]), round(daily["temperature_2m_min"][i])
+        forecast.append({
+            "date": day,  # "2026-12-09"
+            "city": name,
+            "country": country,
+            "temp": round((high + low) / 2),  # the outfit is picked for the middle of the day
+            "high": high,
+            "low": low,
+            "rain_chance": daily["precipitation_probability_max"][i] or 0,
+            "group": group,
+            "description": description,
+            "emoji": emoji,
+        })
+    return forecast
 
 
 def pick_outfit(w):
