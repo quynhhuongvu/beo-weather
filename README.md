@@ -11,7 +11,7 @@ Béo is a little animated pixel calico cat (the name is Vietnamese for "chubby")
 | Weather | Béo wears |
 |---|---|
 | ☀️ Sunny | a nón lá (Vietnamese conical hat) |
-| 🌧️ Rain, snow, storm, or 60%+ chance of rain | ☂️ umbrella |
+| 🌧️ Rain, snow, storm, or 60%+ chance of rain | umbrella |
 | 🧣 5° or colder | scarf |
 | 🥶 0° or colder, or snow | scarf + beanie |
 
@@ -22,9 +22,9 @@ Every picture is a short GIF: Béo blinks and wags her tail, rain and snow fall,
 
 ```bash
 pip install -r requirements.txt
-python preview.py          # draws every outfit into examples/beo.gif
+python preview.py              # draws every outfit into examples/beo.gif
 pip install pytest && pytest   # runs the tests (no internet needed)
-python weather.py Oslo   # real weather for Oslo, saves cat.gif
+python weather.py Oslo         # real weather for Oslo, saves cat.gif
 ```
 
 Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key needed.
@@ -36,7 +36,7 @@ Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key ne
 
 ```bash
 export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
-python post_to_discord.py Oslo   # post Béo for Oslo
+python post_to_discord.py Oslo    # post Béo for Oslo
 python post_to_discord.py         # post Béo for your home city
 ```
 
