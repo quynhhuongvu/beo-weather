@@ -49,6 +49,15 @@ Béo is the main weather cat, but everyone can pick their own with `/mycat`, and
 
 ![All the cats](examples/cats.gif)
 
+| | | | |
+|---|---|---|---|
+| Béo (calico) | White | Grey | Black |
+| Ginger | Cream | Brown | Russian blue |
+| Grey tabby | Orange tabby | Siamese | Tuxedo |
+| Cow | Tortie | Pink | Lavender |
+
+The table is in the same order as the picture.
+
 Her status under her name follows the weather in your home city, like `☔ hiding from the rain in Hasselt · 7°C`.
 Every server can pick its own home city, so friends anywhere in the world can invite her.
 
