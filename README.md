@@ -14,14 +14,14 @@ Béo is a little animated pixel calico cat (the name is Vietnamese for "chubby")
 | 🥶 0° or colder, or snow | scarf + beanie |
 
 Béo and everything she wears are drawn in code: each sprite is a grid of letters, and every letter is a color.
-Every picture is a short GIF: Béo blinks and wags its tail, rain and snow fall, the sun twinkles and lightning flashes.
+Every picture is a short GIF: Béo blinks and wags her tail, rain and snow fall, the sun twinkles and lightning flashes.
 
 ## Try it
 
 ```bash
 pip install -r requirements.txt
 python preview.py          # draws every outfit into examples/all-cats.gif
-python weather.py Paris   # real weather for Paris, saves cat.gif
+python weather.py Oslo     # real weather for Oslo, saves cat.gif
 ```
 
 Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key needed.
@@ -33,7 +33,7 @@ Weather comes from [Open-Meteo](https://open-meteo.com): free, and no API key ne
 
 ```bash
 export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
-python post_to_discord.py Paris   # post Béo for Paris
+python post_to_discord.py Oslo    # post Béo for Oslo
 python post_to_discord.py         # post Béo for your home city
 ```
 
@@ -51,5 +51,14 @@ A GitHub Actions workflow (`.github/workflows/daily-cat.yml`) posts Béo every d
 1. In the repo, go to **Settings → Secrets and variables → Actions**.
 2. Under **Secrets**, add `DISCORD_WEBHOOK_URL` with your webhook URL.
 3. Under **Variables**, add `CITY` with your home city, like `Hasselt` (default is Hasselt). Change it there whenever you move.
-4. Test it right away: **Actions → Daily weather cat → Run workflow**.
+4. Test it right away: **Actions → Daily weather cat → Run workflow**. You can type another city there to get the cat for that city once, without changing your home city.
 
+## Roadmap
+
+- [x] Pixel cat + outfits
+- [x] Animated GIF
+- [x] Real weather for any city (Open-Meteo)
+- [x] Post the cat to Discord with a webhook
+- [x] Post every morning with GitHub Actions
+- [ ] Run it in Docker
+- [ ] Automatic checks (tests + CI)
