@@ -202,7 +202,7 @@ def test_sethome_is_remembered(tmp_path, monkeypatch):
 
 
 def test_status():
-    assert bot.status_text(make_weather("rain", temp=7)) == "☔ hiding from the rain in Oslo · 7°C"
+    assert bot.status_text(make_weather("rain", temp=7)) == "☔ hiding from the rain · 7°C"
 
 
 # ---------- pick your own cat ----------

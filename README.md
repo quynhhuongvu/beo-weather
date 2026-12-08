@@ -58,7 +58,7 @@ Béo is the main weather cat, but everyone can pick their own with `/cat`, and a
 
 The table is in the same order as the picture.
 
-Her status under her name follows the weather in your home city, like `☔ hiding from the rain in Hasselt · 7°C`.
+Her status under her name follows the weather in your home city (`HOME_CITY`), like `☔ hiding from the rain · 7°C`. The city itself isn't shown.
 Every server can pick its own home city, so friends anywhere in the world can invite her.
 
 ### Make the bot in Discord

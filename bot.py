@@ -255,7 +255,6 @@ def info_embed(server, cat):
     embed.add_field(name="Morning post here", value=home, inline=False)
     coat = cat.get("coat", "calico")
     embed.add_field(name="Your cat", value="Béo (calico)" if coat == "calico" else coat.capitalize(), inline=True)
-    embed.add_field(name="Béo's status follows", value=HOME_CITY, inline=True)
     embed.add_field(name="Code", value=f"[Béo on GitHub]({GITHUB})", inline=False)
     embed.set_footer(text="Weather data by Open-Meteo.com")
     return embed
@@ -273,17 +272,17 @@ tree.add_command(beo_group)
 # ---------- live status ----------
 
 STATUS = {
-    "sun": "☀️ sunbathing in {city}",
-    "cloudy": "☁️ watching the clouds in {city}",
-    "rain": "☔ hiding from the rain in {city}",
-    "snow": "❄️ catching snowflakes in {city}",
-    "storm": "⛈️ hiding under the bed in {city}",
+    "sun": "☀️ sunbathing",
+    "cloudy": "☁️ watching the clouds",
+    "rain": "☔ hiding from the rain",
+    "snow": "❄️ catching snowflakes",
+    "storm": "⛈️ hiding under the bed",
 }
 
 
 def status_text(w):
-    """The little line under Béo's name, like "☔ hiding from the rain in Hasselt · 7°C"."""
-    return STATUS.get(w["group"], "🐾 looking outside in {city}").format(city=w["city"]) + f" · {w['temp']}°C"
+    """The little line under Béo's name, like "☔ hiding from the rain · 7°C". No city, so it stays private."""
+    return STATUS.get(w["group"], "🐾 looking outside") + f" · {w['temp']}°C"
 
 
 @tasks.loop(minutes=30)
