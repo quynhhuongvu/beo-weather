@@ -1,0 +1,41 @@
+name: Daily weather cat
+
+on:
+  schedule:
+    # GitHub uses UTC time. Belgium is UTC+1 in winter and UTC+2 in summer,
+    # so both run, and the check below only lets the one that is 6:00 in Belgium post.
+    - cron: "0 4 * * *"   # 6:00 in Belgian summer time
+    - cron: "0 5 * * *"   # 6:00 in Belgian winter time
+  workflow_dispatch:        # adds a "Run workflow" button to post by hand
+    inputs:
+      city:
+        description: "City (leave empty for your home city)"
+        required: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Is it 6:00 in Belgium?
+        id: time
+        run: |
+          offset=$(TZ=Europe/Brussels date +%z)   # +0100 in winter, +0200 in summer
+          if [ "${{ github.event_name }}" != "schedule" ] \
+            || { [ "${{ github.event.schedule }}" = "0 4 * * *" ] && [ "$offset" = "+0200" ]; } \
+            || { [ "${{ github.event.schedule }}" = "0 5 * * *" ] && [ "$offset" = "+0100" ]; }; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.time.outputs.go == 'yes'
+      - uses: actions/setup-python@v5
+        if: steps.time.outputs.go == 'yes'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+        if: steps.time.outputs.go == 'yes'
+      - run: python post_to_discord.py
+        if: steps.time.outputs.go == 'yes'
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          CITY: ${{ inputs.city || vars.CITY || 'Hasselt' }}
