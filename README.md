@@ -1,8 +1,8 @@
-# 🐱 Béo, the weather cat
+# 🐱 béo, the weather cat
 
 ![tests](https://github.com/quynhhuongvu/beo-weather/actions/workflows/tests.yml/badge.svg)
 
-Béo is a little animated pixel calico cat who dresses up for today's weather and posts herself to Discord every morning.
+béo is a little animated pixel calico cat who dresses up for today's weather and posts herself to Discord every morning.
 
 There are two ways to run her:
 
